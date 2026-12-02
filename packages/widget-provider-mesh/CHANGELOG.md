@@ -1,5 +1,19 @@
 # @lifi/widget-provider-mesh
 
+## 4.0.10
+
+### Patch Changes
+
+- [#950](https://github.com/lifinance/widget/pull/950) [`f4526cf`](https://github.com/lifinance/widget/commit/f4526cf386c3ea41d41c05eb8928de6c825d12c0) Thanks [@chybisov](https://github.com/chybisov)! - Update `@meshconnect/web-link-sdk` to 3.17.0.
+  Update `@mui/icons-material` to 9.6.0.
+  Update `@mui/material` to 9.6.0.
+  Update `@mui/system` to 9.6.0.
+  Update `@tanstack/react-virtual` to 3.14.31.
+  Update `i18next` to 27.2.10.
+  Update `react-i18next` to 18.0.3.
+- Updated dependencies [[`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5), [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26)]:
+  - @lifi/widget-provider@4.8.0
+
 ## 4.0.9
 
 ### Patch Changes
