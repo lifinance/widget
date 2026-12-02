@@ -10,11 +10,13 @@ import {
   ENABLED_WALLET_IDS,
   initStellarWalletsKit,
 } from './createStellarWalletsKit.js'
+import { metaMaskStellar } from './metaMaskStellarModule.js'
 import type {
   StellarWalletIdentity,
   StellarWalletsKitState,
   StellarWalletsKitStore,
 } from './types.js'
+import { watchWalletSessions } from './watchWalletSessions.js'
 
 // SWK reports xBull as available via its web popup, so gate it to the extension global.
 const isWalletInstalled = (id: string, reported: boolean): boolean => {
@@ -56,7 +58,7 @@ const safeDisconnect = async (): Promise<void> => {
 // cold; freighter-api gives up after 2s, so wait a little longer than that.
 const WALLET_REACHABLE_TIMEOUT_MS = 3000
 
-// Best effort: only Varial, Klever and Bitget implement getNetwork.
+// Best effort: only Varial, Klever, Bitget and MetaMask implement getNetwork.
 const assertWalletNetwork = async (expected: string): Promise<void> => {
   let actual: string | undefined
   try {
@@ -99,7 +101,7 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
     return createServerStore()
   }
 
-  const { networkPassphrase } = initStellarWalletsKit()
+  const { networkPassphrase, modules } = initStellarWalletsKit()
 
   let refreshing: Promise<void> | undefined
   let probeAgain = false
@@ -246,7 +248,7 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
           Networks.PUBLIC
         )
       } catch {
-        // Five of the eight enabled modules have no getNetwork; treat them as compliant.
+        // Five of the nine enabled modules have no getNetwork; treat them as compliant.
         return Networks.PUBLIC
       }
     },
@@ -287,6 +289,10 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
       selectedWalletId: selectedWallet?.id ?? null,
     })
   })
+
+  // After the two subscriptions above: they set the restored wallet and
+  // address that the watch's page-load check reads.
+  watchWalletSessions(store, modules, metaMaskStellar)
 
   // Extension globals inject asynchronously and SWK's probe gives up after 1s, so a probe
   // issued during the first render can miss an installed wallet.

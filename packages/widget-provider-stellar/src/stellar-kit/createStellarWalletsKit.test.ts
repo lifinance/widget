@@ -31,6 +31,12 @@ vi.mock('@creit.tech/stellar-wallets-kit/modules/lobstr', () => ({
   LOBSTR_ID: 'lobstr',
   LobstrModule: class {},
 }))
+vi.mock('@creit.tech/stellar-wallets-kit/modules/metamask', () => ({
+  METAMASK_ID: 'metamask',
+}))
+vi.mock('./metaMaskStellarModule.js', () => ({
+  metaMaskStellar: { productId: 'metamask' },
+}))
 vi.mock('@creit.tech/stellar-wallets-kit/modules/onekey', () => ({
   ONEKEY_ID: 'onekey',
   OneKeyModule: class {},
