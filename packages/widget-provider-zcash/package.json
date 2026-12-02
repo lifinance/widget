@@ -38,8 +38,8 @@
     "zec"
   ],
   "dependencies": {
-    "@lifi/sdk": "^4.13.0",
-    "@lifi/sdk-provider-zcash": "^4.0.3",
+    "@lifi/sdk": "^4.14.0",
+    "@lifi/sdk-provider-zcash": "^4.0.4",
     "@lifi/widget-provider": "workspace:*"
   },
   "peerDependencies": {

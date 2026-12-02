@@ -224,14 +224,6 @@ overrides:
   '@x402/svm': ^2.31.0
   '@reown/appkit-adapter-solana>@solana/kit': ^8.6.0
   '@reown/appkit-adapter-solana>@solana/compat': ^8.6.0
-  '@lifi/sdk': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-bitcoin': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-ethereum': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-solana': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-stellar': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-sui': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-tron': 0.0.0-preview-155bb7fe
-  '@lifi/sdk-provider-zcash': 0.0.0-preview-155bb7fe
 
 importers:
 
@@ -323,8 +315,8 @@ importers:
   examples/connectkit:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -387,8 +379,8 @@ importers:
   examples/deposit-flow:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/widget':
         specifier: 4.10.3
         version: 4.10.3(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -472,8 +464,8 @@ importers:
         specifier: 5.18.0
         version: 5.18.0(782d037fc295aeb995efa6765db52257)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -548,8 +540,8 @@ importers:
   examples/nextjs:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/widget':
         specifier: 4.10.3
         version: 4.10.3(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -582,8 +574,8 @@ importers:
   examples/nextjs15:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/widget':
         specifier: 4.10.3
         version: 4.10.3(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -616,8 +608,8 @@ importers:
   examples/nft-checkout:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: workspace:*
         version: link:../../packages/wallet-management
@@ -719,8 +711,8 @@ importers:
   examples/privy:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -801,8 +793,8 @@ importers:
   examples/privy-ethers:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -880,8 +872,8 @@ importers:
   examples/rainbowkit:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -1039,8 +1031,8 @@ importers:
         specifier: ^0.9.7
         version: 0.9.7(@tanstack/query-core@5.108.0)(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(bs58@6.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -1204,8 +1196,8 @@ importers:
   examples/vite:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: 4.3.5
         version: 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -1277,8 +1269,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: workspace:*
         version: link:../../packages/wallet-management
@@ -1479,8 +1471,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -1537,8 +1529,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: workspace:*
         version: link:../wallet-management
@@ -1625,8 +1617,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/wallet-management':
         specifier: workspace:*
         version: link:../wallet-management
@@ -1701,20 +1693,20 @@ importers:
   packages/widget-embedded:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-bitcoin':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
+        specifier: ^4.1.6
+        version: 4.1.6(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/sdk-provider-solana':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
+        specifier: ^4.3.10
+        version: 4.3.10(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
       '@lifi/sdk-provider-sui':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(typescript@7.0.2)
+        specifier: ^4.3.0
+        version: 4.3.0(typescript@7.0.2)
       '@lifi/sdk-provider-tron':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
+        specifier: ^4.1.12
+        version: 4.1.12(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
       '@lifi/wallet-management':
         specifier: workspace:*
         version: link:../wallet-management
@@ -2069,8 +2061,8 @@ importers:
   packages/widget-provider:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -2103,11 +2095,11 @@ importers:
         specifier: ^0.9.6
         version: 0.9.7(@tanstack/query-core@5.108.0)(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(bs58@6.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-bitcoin':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
+        specifier: ^4.1.6
+        version: 4.1.6(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2131,11 +2123,11 @@ importers:
   packages/widget-provider-ethereum:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-ethereum':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
+        specifier: ^4.3.2
+        version: 4.3.2(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2187,11 +2179,11 @@ importers:
   packages/widget-provider-solana:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-solana':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
+        specifier: ^4.3.10
+        version: 4.3.10(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2230,11 +2222,11 @@ importers:
         specifier: ^2.8.0
         version: 2.8.0(@react-native-async-storage/async-storage@3.1.1(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1))(@solana/kit@8.6.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6))(@solana/sysvars@8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2))(@types/react@19.3.0)(bufferutil@4.2.0)(db0@0.4.2)(debug@4.4.3(supports-color@10.2.2))(encoding@0.1.14)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@6.0.6))(fastestsmallesttextencoderdecoder@1.0.22)(ioredis@6.0.0(supports-color@10.2.2))(near-api-js@5.1.1(encoding@0.1.14))(react@19.3.1)(supports-color@10.2.2)(tslib@2.9.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(utf-8-validate@6.0.6)(zod@4.6.7)
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-stellar':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: ^4.3.12
+        version: 4.3.12(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2261,11 +2253,11 @@ importers:
   packages/widget-provider-sui:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-sui':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(typescript@7.0.2)
+        specifier: ^4.3.0
+        version: 4.3.0(typescript@7.0.2)
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2317,11 +2309,11 @@ importers:
   packages/widget-provider-tron:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-tron':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
+        specifier: ^4.1.12
+        version: 4.1.12(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -2390,11 +2382,11 @@ importers:
   packages/widget-provider-zcash:
     dependencies:
       '@lifi/sdk':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.14.0
+        version: 4.14.0
       '@lifi/sdk-provider-zcash':
-        specifier: 0.0.0-preview-155bb7fe
-        version: 0.0.0-preview-155bb7fe
+        specifier: ^4.0.4
+        version: 4.0.4
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
@@ -3818,29 +3810,29 @@ packages:
   '@ledgerhq/logs@6.20.0':
     resolution: {integrity: sha512-Pp+s24tGEGR3ANA+qQM50vlAUH/SmAaxkpCw0pmYYUa/fcGggko+7c1+RvgpjA6PhB3XPKTmu9vQdVrROJXjuw==}
 
-  '@lifi/sdk-provider-bitcoin@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-/qze5QiNLXHcbeBf73fY8biyjxBwMBjKF98NXYCwiVVh1pmCE2Z1xyPq6rBbus6XQbu8LB5ypWNJCP4XyR7iow==}
+  '@lifi/sdk-provider-bitcoin@4.1.6':
+    resolution: {integrity: sha512-1b5hdzO9p9HuTusE2ZH+nlQjq+rMhVOqwdzZgIJHh92Sz4umTBmsrTbhAPjyyjWVdMj8ZK6S5JfEtllt2Ox8rA==}
 
-  '@lifi/sdk-provider-ethereum@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-8TVnbc7XQ0ERLpYPb6G9Bqnm4T7E8c+SQdUYtT2dYpHwCPJkRwOB0mBqa+fQCKwtYS/8jBulS1frXvMIttmL/A==}
+  '@lifi/sdk-provider-ethereum@4.3.2':
+    resolution: {integrity: sha512-NRtrA29CHKrVkFA2BVdA20Nqw5T+XBMiPZd9NJ6WpzkUN3swz9y9X0x0FmdCHAsx63TgVn7ls3iDAfsJ55yemg==}
 
-  '@lifi/sdk-provider-solana@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-rJPDUB/z1Y4SaS0X4L566fO7yP2mavUzUwzmTOzC0Vwb2aS9It0eq9hsOawb4/hIceHJpZYHz8drAu0l3KxqaQ==}
+  '@lifi/sdk-provider-solana@4.3.10':
+    resolution: {integrity: sha512-CJLm1/gXm7/Od8F7jY9gPPhOwDV1zuIzY0rjAemAsFjgA+v2bK+A4EmhHohMYKrTlmUmrTh9DOzPDoSOqVE5oA==}
 
-  '@lifi/sdk-provider-stellar@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-10kJQW7+q9HQ4x03qSqI+8r9NzZuKy9XD2BDjZVmOZnNB1nmgGJaz26I6g/B8lCn/glIjd6SXBduLhmj+m5sng==}
+  '@lifi/sdk-provider-stellar@4.3.12':
+    resolution: {integrity: sha512-WPD5vmVi1k73i4WO6J+e44e1KV9LC7nDlZWDXBUGiOycKDlLnFFT3iCFSCV5SC9++udeWrYKZg8T7oJI1cJy7w==}
 
-  '@lifi/sdk-provider-sui@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-2NQRk/MoDi/QeiJcBm94QvOD+kwLSnEUdHeZSDp9gvF25yrhfLNwOz2f8AVu3duo53ewvv+xO0+Spp8qbCtI5A==}
+  '@lifi/sdk-provider-sui@4.3.0':
+    resolution: {integrity: sha512-nUyu4k5qtZ400sDsddO/iqyaKpM6DEkZrQCPj0UFxW/jI/OX1qewDrMm8ACbXNfVD6QAO+6SeTTMxQYErR9OKw==}
 
-  '@lifi/sdk-provider-tron@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-o3OKaWV+SyRCCOEQGnLzVSTSu+V/kzNm6rxjGOsvXIDwfRXF0K/bRe0c59piT4Hbx5HcUzphPrRY/xLicCnfwA==}
+  '@lifi/sdk-provider-tron@4.1.12':
+    resolution: {integrity: sha512-2iepWBUwLt/lp7U9lcGU63zjLKZKMgQ1OBnbROmXu2Vc7gVz1cs56idV+ADLEEJPw1W/uvJf1hAVtyCpirTW8Q==}
 
-  '@lifi/sdk-provider-zcash@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-Vt9mbkCMzejw1828pRRX/onxDuoiskUsg918QriORGfxkoinPsHZBoEOdIhYEtZOFwSTPw0akyy6wycWxydSqw==}
+  '@lifi/sdk-provider-zcash@4.0.4':
+    resolution: {integrity: sha512-qr1dVl3qY3eUD9GA70y1nAPm7nhzBbILC37tHUUbrEkq1r2YSbenY9TYSCiIdZ1kXLbVFG1yPgSzYkQyIby06Q==}
 
-  '@lifi/sdk@0.0.0-preview-155bb7fe':
-    resolution: {integrity: sha512-4nNkPu1EIhb0CR//5rKhYu4ROH65jLKG6dzOPcRXZitDkS9pKplP50g5a8USIHUBsl8HxLc49FA4h1T32CTADQ==}
+  '@lifi/sdk@4.14.0':
+    resolution: {integrity: sha512-lO+Vn7/DuHGnc+ky25Ufc3oSGjfotfzGxvPoEvdrX/ZInEUhviM6wlyUatTd/+dE7R12UipLjOBy0lRzoBiQdg==}
 
   '@lifi/types@19.1.0':
     resolution: {integrity: sha512-umGZRKYkMlwKcAjfK1AywXinrMJuqW5IhUdWwg5Pff4Cdi4ZB53/HT3RTlpkaZ9BwGnBQKP7islQTC5yKX4JwA==}
@@ -17929,11 +17921,11 @@ snapshots:
 
   '@ledgerhq/logs@6.20.0': {}
 
-  '@lifi/sdk-provider-bitcoin@0.0.0-preview-155bb7fe(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@lifi/sdk-provider-bitcoin@4.1.6(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       '@bigmi/core': 0.9.5(@types/react@19.3.0)(bs58@6.0.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@bitcoinerlab/secp256k1': 2.0.0
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       bech32: 2.0.0
       bitcoinjs-lib: 7.0.5(typescript@7.0.2)
     transitivePeerDependencies:
@@ -17944,9 +17936,9 @@ snapshots:
       - typescript
       - use-sync-external-store
 
-  '@lifi/sdk-provider-ethereum@0.0.0-preview-155bb7fe(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)':
+  '@lifi/sdk-provider-ethereum@4.3.2(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       viem: 2.58.1(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
@@ -17955,9 +17947,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@lifi/sdk-provider-solana@0.0.0-preview-155bb7fe(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)':
+  '@lifi/sdk-provider-solana@4.3.10(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@solana/kit': 8.6.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
       '@solana/wallet-standard-features': 1.5.0
       '@wallet-standard/base': 1.1.1
@@ -17967,26 +17959,26 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@lifi/sdk-provider-stellar@0.0.0-preview-155bb7fe(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@lifi/sdk-provider-stellar@4.3.12(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@stellar/stellar-sdk': 17.4.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@lifi/sdk-provider-sui@0.0.0-preview-155bb7fe(typescript@7.0.2)':
+  '@lifi/sdk-provider-sui@4.3.0(typescript@7.0.2)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@mysten/sui': 3.0.1(typescript@7.0.2)
     transitivePeerDependencies:
       - '@gql.tada/svelte-support'
       - '@gql.tada/vue-support'
       - typescript
 
-  '@lifi/sdk-provider-tron@0.0.0-preview-155bb7fe(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)':
+  '@lifi/sdk-provider-tron@4.1.12(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@tronweb3/tronwallet-abstract-adapter': 1.3.0(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
       tronweb: 6.5.2(bufferutil@4.2.0)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
@@ -17995,13 +17987,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@lifi/sdk-provider-zcash@0.0.0-preview-155bb7fe':
+  '@lifi/sdk-provider-zcash@4.0.4':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@noble/hashes': 2.4.0
       '@scure/base': 2.4.0
 
-  '@lifi/sdk@0.0.0-preview-155bb7fe':
+  '@lifi/sdk@4.14.0':
     dependencies:
       '@lifi/types': 19.1.0
 
@@ -18011,7 +18003,7 @@ snapshots:
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@lifi/widget-provider': 4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@mui/icons-material': 9.5.0(@mui/material@9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
       '@mui/material': 9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18036,7 +18028,7 @@ snapshots:
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@lifi/widget-provider': 4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@mui/icons-material': 9.5.0(@mui/material@9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
       '@mui/material': 9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18059,8 +18051,8 @@ snapshots:
 
   '@lifi/widget-provider-ethereum@4.1.10(@types/react@19.3.0)(@wagmi/core@3.6.9(@tanstack/query-core@5.108.0)(@types/react@19.3.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.1(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)))(bufferutil@4.2.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(utf-8-validate@6.0.6)(wagmi@3.7.11(35f27ada5604c533c9e6c018dc6cc5d1))(zod@4.6.7)':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
-      '@lifi/sdk-provider-ethereum': 0.0.0-preview-155bb7fe(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
+      '@lifi/sdk': 4.14.0
+      '@lifi/sdk-provider-ethereum': 4.3.2(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
       '@lifi/widget-provider': 4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@wagmi/core': 3.6.9(@tanstack/query-core@5.108.0)(@types/react@19.3.0)(react@19.3.1)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.58.1(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7))
       react: 19.3.1
@@ -18078,7 +18070,7 @@ snapshots:
 
   '@lifi/widget-provider@4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       react: 19.3.1
       zustand: 5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     transitivePeerDependencies:
@@ -18090,7 +18082,7 @@ snapshots:
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@lifi/wallet-management': 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/widget-provider': 4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@mui/icons-material': 9.5.0(@mui/material@9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
@@ -18123,7 +18115,7 @@ snapshots:
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2)
-      '@lifi/sdk': 0.0.0-preview-155bb7fe
+      '@lifi/sdk': 4.14.0
       '@lifi/wallet-management': 4.3.5(@tanstack/react-query@5.108.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)(use-sync-external-store@1.7.0(react@19.3.1))
       '@lifi/widget-provider': 4.6.2(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       '@mui/icons-material': 9.5.0(@mui/material@9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
