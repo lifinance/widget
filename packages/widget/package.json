@@ -63,9 +63,9 @@
     "@mui/material": "^9.6.0",
     "@mui/system": "^9.6.0",
     "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-virtual": "^3.14.28",
+    "@tanstack/react-virtual": "^3.14.31",
     "eventemitter3": "^5.0.4",
-    "i18next": "^27.2.9",
+    "i18next": "^27.2.10",
     "microdiff": "^1.6.0",
     "motion": "^14.14.0",
     "react-i18next": "^18.0.3",
@@ -74,7 +74,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "@types/react-transition-group": "^4.4.12",
     "cpy-cli": "^7.0.0",
     "happy-dom": "^21.0.4",

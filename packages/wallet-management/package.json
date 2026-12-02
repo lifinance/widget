@@ -52,7 +52,7 @@
     "@mui/material": "^9.6.0",
     "@mui/system": "^9.6.0",
     "eventemitter3": "^5.0.4",
-    "i18next": "^27.2.9",
+    "i18next": "^27.2.10",
     "react-i18next": "^18.0.3",
     "zustand": "^5.1.0"
   },
