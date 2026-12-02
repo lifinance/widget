@@ -1,5 +1,24 @@
 # @lifi/widget-checkout
 
+## 4.1.1
+
+### Patch Changes
+
+- [#950](https://github.com/lifinance/widget/pull/950) [`f4526cf`](https://github.com/lifinance/widget/commit/f4526cf386c3ea41d41c05eb8928de6c825d12c0) Thanks [@chybisov](https://github.com/chybisov)! - Update `@meshconnect/web-link-sdk` to 3.17.0.
+  Update `@mui/icons-material` to 9.6.0.
+  Update `@mui/material` to 9.6.0.
+  Update `@mui/system` to 9.6.0.
+  Update `@tanstack/react-virtual` to 3.14.31.
+  Update `i18next` to 27.2.10.
+  Update `react-i18next` to 18.0.3.
+
+- [#951](https://github.com/lifinance/widget/pull/951) [`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5) Thanks [@chybisov](https://github.com/chybisov)! - Update `@lifi/sdk` to 4.14.0. Update the other `@lifi/sdk-provider-*` packages to the releases that use `@lifi/sdk` 4.14.0, so that the app keeps one copy of the SDK.
+- Updated dependencies [[`f4526cf`](https://github.com/lifinance/widget/commit/f4526cf386c3ea41d41c05eb8928de6c825d12c0), [`c86a2c0`](https://github.com/lifinance/widget/commit/c86a2c042d86d71159e0c54bb560015e238932cc), [`c86a2c0`](https://github.com/lifinance/widget/commit/c86a2c042d86d71159e0c54bb560015e238932cc), [`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5), [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26)]:
+  - @lifi/wallet-management@4.3.7
+  - @lifi/widget@4.11.1
+  - @lifi/widget-provider-mesh@4.0.10
+  - @lifi/widget-provider@4.8.0
+
 ## 4.1.0
 
 ### Minor Changes

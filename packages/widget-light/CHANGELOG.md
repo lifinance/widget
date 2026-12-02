@@ -1,5 +1,11 @@
 # @lifi/widget-light
 
+## 4.7.0
+
+### Minor Changes
+
+- [#951](https://github.com/lifinance/widget/pull/951) [`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5) Thanks [@chybisov](https://github.com/chybisov)! - Move to `@mysten/sui` 3 and `@mysten/dapp-kit-react` 3, with `@lifi/sdk-provider-sui` 4.3.0. Apps that use the Sui provider or the Sui handler of `@lifi/widget-light` must install `@mysten/dapp-kit-react` 3 and `@mysten/sui` 3.
+
 ## 4.6.0
 
 ### Minor Changes
