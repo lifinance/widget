@@ -12,7 +12,7 @@
     "@bigmi/client": "^0.10.7",
     "@bigmi/core": "^0.9.5",
     "@bigmi/react": "^0.9.7",
-    "@lifi/sdk": "^4.13.0",
+    "@lifi/sdk": "^4.14.0",
     "@lifi/wallet-management": "4.3.6",
     "@lifi/widget": "4.11.0",
     "@lifi/widget-provider-ethereum": "4.2.0",

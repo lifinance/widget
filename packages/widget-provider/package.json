@@ -43,7 +43,7 @@
     "lifi"
   ],
   "dependencies": {
-    "@lifi/sdk": "^4.13.0",
+    "@lifi/sdk": "^4.14.0",
     "zustand": "^5.1.0"
   },
   "peerDependencies": {
