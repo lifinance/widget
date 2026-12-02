@@ -14,11 +14,14 @@ packages:
 #   - 2026-11-10: next and @next/* 16.4.6, and typescript-eslint and @typescript-eslint/*
 #     8.72.2, inside the age window (bump-packages fast-track: same publisher, same
 #     provenance repo and workflow, no advisory, no new install script or dependency).
-#   - 2026-11-19: fast-track viem@2.58.1 (all checks pass).
+#   - 2026-12-02: fast-track @playwright/test@1.65.2, playwright-core@1.65.2, playwright@1.65.2, vite@8.4.1 (all checks pass).
 minimumReleaseAgeExclude:
   - '@bigmi/*'
   - '@lifi/*'
-  - viem@2.58.1
+  - '@playwright/test@1.65.2'
+  - playwright@1.65.2
+  - playwright-core@1.65.2
+  - vite@8.4.1
 overrides:
   "@react-native-async-storage/async-storage": ">=2.2.0"
   "@reown/appkit": ">=1.8.20"
@@ -104,14 +107,26 @@ overrides:
   # @reown/appkit-utils 2.0.0 pins @x402/* 2.27.0, and @x402/svm 2.27.0 needs @solana/kit 5.
   # 2.31.0 needs @solana/kit 8; @coinbase/cdp-sdk and @privy-io/react-auth accept it.
   # Remove these when an @reown/appkit-utils release allows 2.31.0.
-  "@x402/core": "^2.31.0"
-  "@x402/evm": "^2.31.0"
-  "@x402/extensions": "^2.31.0"
-  "@x402/svm": "^2.31.0"
+  "@x402/core": "^2.32.0"
+  "@x402/evm": "^2.32.0"
+  "@x402/extensions": "^2.32.0"
+  "@x402/svm": "^2.32.0"
   # @reown/appkit-adapter-solana 2.0.0 pins @solana/kit and @solana/compat 8.3.0. Keep one
   # @solana/kit 8 copy. Remove these when an adapter release allows the latest 8.x.
   "@reown/appkit-adapter-solana>@solana/kit": "^8.6.0"
   "@reown/appkit-adapter-solana>@solana/compat": "^8.6.0"
+  # Nuxt example only. Hold the Nuxt stack at 4.6.4. nuxt 4.7.0 adds
+  # @nuxt/nitro-v3-server, which needs prereleases (ofetch 2.0.0-alpha.3,
+  # unstorage 2.0.0-beta.0). nitropack 2.14.0 (croner 11) and @nuxt/cli 4.1.0
+  # (my-bad 1) bring majors too. Move them together in a separate PR.
+  nuxt: "4.6.4"
+  "@nuxt/kit": "4.6.4"
+  "@nuxt/cli": "4.0.3"
+  nitropack: "2.13.6"
+  # Nuxt example only. vue-router 5.5.2 and later need muggle-string ^1, which adds a
+  # second copy next to the 0.4.1 copy of @vue/language-core. Remove this when
+  # @vue/language-core moves to muggle-string 1.
+  vue-router: "5.5.1"
 allowBuilds:
   "@opensea/seaport-js": false
   "@parcel/watcher": false
