@@ -119,6 +119,10 @@ overrides:
   "@nuxt/kit": "4.6.4"
   "@nuxt/cli": "4.0.3"
   nitropack: "2.13.6"
+  # Nuxt example only. vue-router 5.5.2 and later need muggle-string ^1, which adds a
+  # second copy next to the 0.4.1 copy of @vue/language-core. Remove this when
+  # @vue/language-core moves to muggle-string 1.
+  vue-router: "5.5.1"
 allowBuilds:
   "@opensea/seaport-js": false
   "@parcel/watcher": false
