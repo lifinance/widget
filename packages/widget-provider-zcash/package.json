@@ -38,8 +38,8 @@
     "zec"
   ],
   "dependencies": {
-    "@lifi/sdk": "^4.13.0",
-    "@lifi/sdk-provider-zcash": "^4.0.3",
+    "@lifi/sdk": "^4.14.0",
+    "@lifi/sdk-provider-zcash": "^4.0.4",
     "@lifi/widget-provider": "workspace:*"
   },
   "peerDependencies": {
@@ -50,6 +50,6 @@
     "madge": "^8.0.0",
     "react": "^19.3.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

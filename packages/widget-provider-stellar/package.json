@@ -40,8 +40,8 @@
   ],
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
-    "@lifi/sdk": "^4.13.0",
-    "@lifi/sdk-provider-stellar": "^4.3.11",
+    "@lifi/sdk": "^4.14.0",
+    "@lifi/sdk-provider-stellar": "^4.3.12",
     "@lifi/widget-provider": "workspace:*",
     "zustand": "^5.1.0"
   },
@@ -53,6 +53,6 @@
     "madge": "^8.0.0",
     "react": "^19.3.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

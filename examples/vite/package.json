@@ -10,27 +10,27 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lifi/sdk": "^4.13.0",
-    "@lifi/wallet-management": "4.3.5",
-    "@lifi/widget": "4.10.3",
-    "@lifi/widget-provider-ethereum": "4.1.10",
-    "@mui/material": "^9.5.0",
-    "@tanstack/react-query": "^5.108.0",
-    "@wagmi/connectors": "^8.2.4",
+    "@lifi/sdk": "^4.14.0",
+    "@lifi/wallet-management": "4.3.6",
+    "@lifi/widget": "4.11.0",
+    "@lifi/widget-provider-ethereum": "4.2.0",
+    "@mui/material": "^9.6.0",
+    "@tanstack/react-query": "^5.108.4",
+    "@wagmi/connectors": "^8.2.5",
     "events": "^3.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "viem": ">=2.52.0",
-    "wagmi": "^3.7.11"
+    "wagmi": "^3.7.12"
   },
   "devDependencies": {
     "@types/events": "^3.0.3",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vite-plugin-node-polyfills": "^0.26.0"
   }
 }
