@@ -1,4 +1,4 @@
-import { ChainId, ChainType } from '@lifi/sdk'
+import { ChainId } from '@lifi/sdk'
 import { SolanaProvider as SolanaSDKProvider } from '@lifi/sdk-provider-solana'
 import { type ConnectOptions, SolanaContext } from '@lifi/widget-provider'
 import {
@@ -17,6 +17,7 @@ import {
   getWalletConnectWallet,
   WalletConnectFeature,
 } from '../walletconnect/createWalletConnectWallet.js'
+import { getSolanaAccount } from './getSolanaAccount.js'
 
 interface SolanaProviderValuesProps {
   isExternalContext: boolean
@@ -61,27 +62,7 @@ export const SolanaProviderValues: FC<
   )
 
   const account = useMemo(
-    () =>
-      accountAddress
-        ? {
-            address: accountAddress,
-            chainId: ChainId.SOL,
-            chainType: ChainType.SVM,
-            connector,
-            isConnected: connected,
-            isConnecting: false,
-            isReconnecting: false,
-            isDisconnected: false,
-            status: 'connected' as const,
-          }
-        : {
-            chainType: ChainType.SVM,
-            isConnected: false,
-            isConnecting: false,
-            isReconnecting: false,
-            isDisconnected: true,
-            status: 'disconnected' as const,
-          },
+    () => getSolanaAccount({ address: accountAddress, connected, connector }),
     [accountAddress, connected, connector]
   )
 
