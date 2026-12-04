@@ -28,6 +28,7 @@ export const createEcosystemListItemButton = ({
     tagType,
     onConnected,
     onConnecting,
+    onDisplayUri,
     onError,
   }: WalletListItemButtonProps): JSX.Element => {
     const emitter = useWalletManagementEvents()
@@ -44,23 +45,28 @@ export const createEcosystemListItemButton = ({
         return
       }
 
+      const controller = new AbortController()
       try {
-        onConnecting?.()
+        onConnecting?.(() => controller.abort())
         if (isConnected) {
           await disconnect()
         }
         let didConnect = false
-        await connect(connector.id ?? connector.name, (address: string) => {
-          didConnect = true
-          setLastConnectedAccount(connector)
-          emitter.emit(WalletManagementEvent.WalletConnected, {
-            address,
-            chainId,
-            chainType,
-            connectorId: connector.id ?? connector.name,
-            connectorName: connector.name,
-          })
-        })
+        await connect(
+          connector.id ?? connector.name,
+          (address: string) => {
+            didConnect = true
+            setLastConnectedAccount(connector)
+            emitter.emit(WalletManagementEvent.WalletConnected, {
+              address,
+              chainId,
+              chainType,
+              connectorId: connector.id ?? connector.name,
+              connectorName: connector.name,
+            })
+          },
+          { signal: controller.signal, onDisplayUri }
+        )
         // Closing the menu without a connection would report success for a wallet
         // that never returned an address.
         if (didConnect) {

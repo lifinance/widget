@@ -11,7 +11,11 @@ export const getConnectorTagType = (
     return WalletTagType.Connected
   }
 
-  if (connectorId === 'walletConnect') {
+  // The EVM connector id, and the `<name>-<chainType>` id of the Solana and Tron wallets.
+  if (
+    connectorId === 'walletConnect' ||
+    connectorId.startsWith('WalletConnect-')
+  ) {
     return WalletTagType.QrCode
   }
 

@@ -136,4 +136,86 @@ describe('walletMenuReducer', () => {
       walletMenuReducer(withError, { type: 'SHOW_WALLET_LIST' }).error
     ).toEqual({ walletName: 'Varial', message: 'm' })
   })
+
+  describe('pairing URI', () => {
+    const connecting: WalletMenuState = {
+      view: 'connecting',
+      selectedWalletId: 'walletConnect',
+    }
+    const pairing: WalletMenuState = { ...connecting, pairingUri: 'wc:uri' }
+
+    it('shows the pairing URI of the wallet that is connecting', () => {
+      expect(
+        walletMenuReducer(connecting, {
+          type: 'SHOW_PAIRING_URI',
+          id: 'walletConnect',
+          uri: 'wc:uri',
+        })
+      ).toEqual(pairing)
+    })
+
+    it('ignores the pairing URI of a wallet the user left for another wallet', () => {
+      expect(
+        walletMenuReducer(
+          { view: 'connecting', selectedWalletId: 'metaMask' },
+          { type: 'SHOW_PAIRING_URI', id: 'walletConnect', uri: 'wc:uri' }
+        )
+      ).toEqual({ view: 'connecting', selectedWalletId: 'metaMask' })
+    })
+
+    it.each(['wallet-list', 'multi-ecosystem'] as const)(
+      'ignores a pairing URI that arrives on the %s view',
+      (view) => {
+        const state: WalletMenuState = {
+          view,
+          selectedWalletId: 'walletConnect',
+        }
+        expect(
+          walletMenuReducer(state, {
+            type: 'SHOW_PAIRING_URI',
+            id: 'walletConnect',
+            uri: 'wc:uri',
+          })
+        ).toBe(state)
+      }
+    )
+
+    it('drops the pairing URI when the user goes back to the list', () => {
+      expect(walletMenuReducer(pairing, { type: 'SHOW_WALLET_LIST' })).toEqual({
+        view: 'wallet-list',
+        selectedWalletId: 'walletConnect',
+      })
+    })
+
+    it('drops the pairing URI on a new connect', () => {
+      expect(
+        walletMenuReducer(pairing, { type: 'SHOW_CONNECTING', id: 'metaMask' })
+          .pairingUri
+      ).toBeUndefined()
+    })
+
+    it('drops the pairing URI on the ecosystem view', () => {
+      expect(
+        walletMenuReducer(pairing, {
+          type: 'SHOW_MULTI_ECOSYSTEM',
+          id: 'walletConnect',
+        }).pairingUri
+      ).toBeUndefined()
+    })
+
+    it('drops the pairing URI when the connection fails', () => {
+      expect(
+        walletMenuReducer(pairing, {
+          type: 'HANDLE_ERROR',
+          id: 'walletConnect',
+          walletName: 'WalletConnect',
+          error: new Error('Proposal expired'),
+        })
+      ).toEqual({
+        view: 'wallet-list',
+        selectedWalletId: 'walletConnect',
+        error: { walletName: 'WalletConnect', message: 'Proposal expired' },
+      })
+    })
+  })
 })

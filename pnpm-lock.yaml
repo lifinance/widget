@@ -1510,6 +1510,9 @@ importers:
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
+      qr:
+        specifier: ^0.7.2
+        version: 0.7.2
       react-i18next:
         specifier: ^18.0.3
         version: 18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)

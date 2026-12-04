@@ -7,6 +7,8 @@ export interface WalletListItemButtonProps {
   connector: WalletConnector
   onNotInstalled?(connector: WalletConnector): void
   onConnected?(): void
-  onConnecting?(): void
+  /** `cancel` stops the attempt when the connector supports it. */
+  onConnecting?(cancel?: () => void): void
+  onDisplayUri?(uri: string): void
   onError?(error: unknown): void
 }

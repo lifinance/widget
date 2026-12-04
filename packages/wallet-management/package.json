@@ -53,6 +53,7 @@
     "@mui/system": "^9.6.0",
     "eventemitter3": "^5.0.4",
     "i18next": "^27.2.10",
+    "qr": "^0.7.2",
     "react-i18next": "^18.0.3",
     "zustand": "^5.1.0"
   },

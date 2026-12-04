@@ -9,12 +9,15 @@ export interface WalletMenuState {
   view: 'wallet-list' | 'multi-ecosystem' | 'connecting'
   selectedWalletId?: string
   error?: WalletMenuError
+  /** Pairing URI of the wallet that is connecting, to show as a QR code. */
+  pairingUri?: string
 }
 
 export type WalletMenuAction =
   | { type: 'SHOW_WALLET_LIST' }
   | { type: 'SHOW_MULTI_ECOSYSTEM'; id: string }
   | { type: 'SHOW_CONNECTING'; id: string }
+  | { type: 'SHOW_PAIRING_URI'; id: string; uri: string }
   | { type: 'HANDLE_ERROR'; id: string; walletName: string; error: unknown }
 
 // viem keeps "already pending" in `message`; its `shortMessage` is generic.
@@ -28,12 +31,20 @@ export function walletMenuReducer(
   action: WalletMenuAction
 ): WalletMenuState {
   switch (action.type) {
-    case 'SHOW_WALLET_LIST':
-      return { ...state, view: 'wallet-list' }
+    case 'SHOW_WALLET_LIST': {
+      const { pairingUri: _pairingUri, ...rest } = state
+      return { ...rest, view: 'wallet-list' }
+    }
     case 'SHOW_MULTI_ECOSYSTEM':
       return { view: 'multi-ecosystem', selectedWalletId: action.id }
     case 'SHOW_CONNECTING':
       return { view: 'connecting', selectedWalletId: action.id }
+    case 'SHOW_PAIRING_URI':
+      // A wallet the user left can report its URI late; it must not replace another view.
+      if (state.view !== 'connecting' || state.selectedWalletId !== action.id) {
+        return state
+      }
+      return { ...state, pairingUri: action.uri }
     case 'HANDLE_ERROR':
       // A wallet the user left can fail late; it must not replace another wallet's view.
       if (

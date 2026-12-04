@@ -6,13 +6,15 @@
     "selectEcosystem": "Seleccionar ecosistema",
     "waitingForWallet": "Esperando a {{walletName}}",
     "availableWalletsNotFound": "No se encontraron billeteras disponibles",
-    "connectionFailed": "No se pudo conectar con {{walletName}}"
+    "connectionFailed": "No se pudo conectar con {{walletName}}",
+    "scanQrCode": "Escanea con tu billetera"
   },
   "message": {
     "connecting": "Haz clic en Conectar en la ventana emergente de tu billetera. ¿No ves tu billetera? Revisa las otras ventanas de tu navegador.",
     "multipleEcosystems": "{{walletName}} admite varios ecosistemas de cadenas. Selecciona a cuál quieres conectarte.",
     "availableWalletsNotFound": "No se detectaron extensiones de billetera compatibles. Instala una billetera compatible y actualiza la página. Si ya está instalada, asegúrate de que esté activada y sea compatible, o ponte en contacto con soporte.",
-    "connectionFailed": "Algo salió mal. Inténtalo de nuevo."
+    "connectionFailed": "Algo salió mal. Inténtalo de nuevo.",
+    "scanQrCode": "Escanea el código QR con la app de tu billetera. O copia el enlace y pégalo en tu billetera."
   },
   "tags": {
     "connected": "Conectada",
@@ -20,5 +22,9 @@
     "installed": "Instalada",
     "qrCode": "Código QR",
     "getStarted": "Comenzar"
+  },
+  "button": {
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado"
   }
 }
