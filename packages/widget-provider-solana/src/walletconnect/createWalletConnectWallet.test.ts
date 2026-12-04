@@ -351,8 +351,36 @@ describe('cancel', () => {
     expect(onDisplayUri).not.toHaveBeenCalled()
   })
 
-  it('lets a new attempt replace a pending one', async () => {
-    const { connect, provider, emit, approve, reject, wallet } = setup()
+  it('shows the same pairing URI again when the user comes back to a pending proposal', async () => {
+    const { connect, provider, emit, approve, wallet } = setup()
+    const controller = new AbortController()
+    const secondUri = vi.fn()
+
+    const first = connect({
+      onDisplayUri: () => {},
+      signal: controller.signal,
+    })
+    await flush()
+    emit('display_uri', 'wc:pairing-uri')
+    controller.abort()
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+
+    const second = connect({ onDisplayUri: secondUri })
+    await flush()
+    expect(secondUri).toHaveBeenCalledExactlyOnceWith('wc:pairing-uri')
+    approve(solanaSession([ADDRESS_B]))
+    const { accounts } = await second
+
+    // The relay cannot cancel a proposal. A second one would leave the first
+    // open: a wallet could approve it, and this wallet would never know.
+    expect(provider.connect).toHaveBeenCalledOnce()
+    expect(accounts.map((account) => account.address)).toEqual([ADDRESS_B])
+    expect(provider.disconnect).not.toHaveBeenCalled()
+    expect(wallet.accounts).toEqual(accounts)
+  })
+
+  it('lets a new attempt take over a pending one', async () => {
+    const { connect, provider, emit, approve } = setup()
     const firstUri = vi.fn()
     const secondUri = vi.fn()
 
@@ -361,17 +389,78 @@ describe('cancel', () => {
     const second = connect({ onDisplayUri: secondUri })
     await expect(first).rejects.toMatchObject({ name: 'AbortError' })
     await flush()
-    emit('display_uri', 'wc:second-uri')
-    reject(new Error('Proposal expired.'))
-    approve(solanaSession([ADDRESS_B]))
-    const { accounts } = await second
+    emit('display_uri', 'wc:pairing-uri')
+    approve(solanaSession([ADDRESS_A]))
+    await second
+
+    expect(provider.connect).toHaveBeenCalledOnce()
+    expect(firstUri).not.toHaveBeenCalled()
+    expect(secondUri).toHaveBeenCalledExactlyOnceWith('wc:pairing-uri')
+  })
+
+  it('starts a new proposal when the pending one is near its expiry', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const { connect, provider, emit, approve } = setup()
+      const controller = new AbortController()
+      const secondUri = vi.fn()
+
+      const first = connect({
+        onDisplayUri: () => {},
+        signal: controller.signal,
+      })
+      await flush()
+      emit('display_uri', 'wc:old-uri')
+      controller.abort()
+      await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+
+      vi.setSystemTime(Date.now() + 4 * 60 * 1000 + 1)
+      const second = connect({ onDisplayUri: secondUri })
+      await flush()
+      emit('display_uri', 'wc:new-uri')
+      approve(solanaSession([ADDRESS_A]))
+      approve(solanaSession([ADDRESS_A]))
+      await second
+
+      expect(provider.connect).toHaveBeenCalledTimes(2)
+      expect(secondUri).toHaveBeenCalledExactlyOnceWith('wc:new-uri')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('starts a new proposal after the pending one failed', async () => {
+    const { connect, provider, emit, approve, reject } = setup()
+    const secondUri = vi.fn()
+
+    const first = connect({ onDisplayUri: () => {} })
+    await flush()
+    emit('display_uri', 'wc:expired-uri')
+    reject(new Error('Proposal expired'))
+    await expect(first).rejects.toThrow('Proposal expired')
+
+    const second = connect({ onDisplayUri: secondUri })
+    await flush()
+    emit('display_uri', 'wc:new-uri')
+    approve(solanaSession([ADDRESS_A]))
+    await second
 
     expect(provider.connect).toHaveBeenCalledTimes(2)
-    expect(firstUri).not.toHaveBeenCalled()
-    expect(secondUri).toHaveBeenCalledExactlyOnceWith('wc:second-uri')
-    expect(accounts.map((account) => account.address)).toEqual([ADDRESS_B])
-    expect(provider.disconnect).not.toHaveBeenCalled()
-    expect(wallet.accounts).toEqual(accounts)
+    expect(secondUri).toHaveBeenCalledExactlyOnceWith('wc:new-uri')
+  })
+
+  it('drops a pending proposal that the wallet approves after a disconnect', async () => {
+    const { connect, provider, approve, wallet } = setup()
+
+    const result = connect({ onDisplayUri: () => {} })
+    await flush()
+    await features(wallet)['standard:disconnect'].disconnect()
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' })
+    approve(solanaSession([ADDRESS_A]))
+    await flush()
+
+    expect(provider.disconnect).toHaveBeenCalledOnce()
+    expect(wallet.accounts).toEqual([])
   })
 })
 

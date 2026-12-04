@@ -134,6 +134,15 @@ interface Attempt {
   cancel: (reason?: unknown) => void
 }
 
+interface Proposal {
+  session: Promise<WalletConnectSession | undefined>
+  uri?: string
+  createdAt: number
+}
+
+// The relay keeps a proposal for 5 minutes. Past this age, a QR code has too little time left.
+const PROPOSAL_REUSE_MS = 4 * 60 * 1000
+
 export const createWalletConnectWallet = (
   config: ResolvedSolanaWalletConnectConfig,
   loadProvider: LoadWalletConnectProvider = loadUniversalProvider
@@ -143,6 +152,7 @@ export const createWalletConnectWallet = (
   let sessionAccounts: SessionAccount[] = []
   let accounts: readonly WalletAccount[] = []
   let attempt: Attempt | undefined
+  let proposal: Proposal | undefined
   const listeners = new Set<StandardEventsListeners['change']>()
 
   const setSession = (
@@ -162,7 +172,12 @@ export const createWalletConnectWallet = (
     providerPromise ??= loadProvider(config).then(
       (loaded) => {
         provider = loaded
-        loaded.on('display_uri', (uri) => attempt?.onDisplayUri(uri as string))
+        loaded.on('display_uri', (uri) => {
+          if (proposal) {
+            proposal.uri = uri as string
+          }
+          attempt?.onDisplayUri(uri as string)
+        })
         loaded.on('session_delete', () => setSession(undefined, true))
         loaded.on('session_update', () => setSession(loaded.session, true))
         return loaded
@@ -181,6 +196,33 @@ export const createWalletConnectWallet = (
     } catch (error) {
       console.warn('Failed to end the WalletConnect session:', error)
     }
+  }
+
+  // The relay cannot cancel a proposal, and a second one would leave the first
+  // open: a wallet could still approve it, and this wallet would never know.
+  // So a pending proposal is used again until it is near its expiry.
+  const getProposal = (loaded: WalletConnectProvider): Proposal => {
+    if (proposal && Date.now() - proposal.createdAt <= PROPOSAL_REUSE_MS) {
+      return proposal
+    }
+    const started: Proposal = {
+      session: loaded.connect({ optionalNamespaces: solanaOptionalNamespaces }),
+      createdAt: Date.now(),
+    }
+    proposal = started
+    const settle = () => {
+      if (proposal === started) {
+        proposal = undefined
+      }
+    }
+    started.session.then((session) => {
+      settle()
+      // The wallet approved after the user left the QR code. Do not keep that session.
+      if (!attempt && session && !accounts.length) {
+        void endSession(loaded)
+      }
+    }, settle)
+    return started
   }
 
   const restore = async (): Promise<StandardConnectOutput> => {
@@ -234,7 +276,7 @@ export const createWalletConnectWallet = (
         rejectCancellation(reason)
       },
     }
-    // The relay cannot cancel a proposal, so a new attempt replaces a pending one.
+    // One attempt at a time: a new one takes over the pending proposal.
     attempt?.cancel()
     attempt = current
     const onAbort = () => current.cancel(signal?.reason)
@@ -249,19 +291,11 @@ export const createWalletConnectWallet = (
       if (loaded.session) {
         await endSession(loaded)
       }
-      const proposal = loaded.connect({
-        optionalNamespaces: solanaOptionalNamespaces,
-      })
-      // A wallet can approve after the user left the QR code. Do not keep that session.
-      proposal.then(
-        (session) => {
-          if (cancelled && session && !accounts.length) {
-            void endSession(loaded)
-          }
-        },
-        () => {}
-      )
-      setSession(await Promise.race([proposal, cancellation]), false)
+      const pending = getProposal(loaded)
+      if (pending.uri) {
+        current.onDisplayUri(pending.uri)
+      }
+      setSession(await Promise.race([pending.session, cancellation]), false)
       if (!accounts.length) {
         await endSession(loaded)
         throw new Error('The wallet did not share a Solana account.')
