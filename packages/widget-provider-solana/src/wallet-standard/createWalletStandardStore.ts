@@ -1,4 +1,5 @@
 import { getWallets } from '@wallet-standard/app'
+import type { Wallet } from '@wallet-standard/base'
 import type {
   StandardConnectFeature,
   StandardDisconnectFeature,
@@ -6,6 +7,10 @@ import type {
 } from '@wallet-standard/features'
 import { create, type StoreApi } from 'zustand'
 import { persist } from 'zustand/middleware'
+import {
+  WalletConnectFeature,
+  type WalletConnectFeatureMethods,
+} from '../walletconnect/createWalletConnectWallet.js'
 import type {
   SolanaWalletStandardState,
   WalletStandardConfig,
@@ -18,6 +23,10 @@ export const createWalletStandardStore = ({
   autoConnect,
 }: WalletStandardConfig = {}): WalletStandardStore => {
   const storageKey = `${namePrefix || 'li.fi'}-solana-wallets`
+
+  // Wallets that are not in the Wallet Standard registry, with a count for each registration.
+  const customWallets = new Map<Wallet, number>()
+  const listWallets = () => getSolanaWallets(Array.from(customWallets.keys()))
 
   let onWalletEventUnsubscribe: (() => void) | null = null
   let onRegisterUnsubscribe: (() => void) | null = null
@@ -83,14 +92,17 @@ export const createWalletStandardStore = ({
     const { on } = getWallets()
 
     onRegisterUnsubscribe = on('register', () => {
-      store.setState({ wallets: getSolanaWallets() })
+      store.setState({ wallets: listWallets() })
     })
 
     onUnregisterUnsubscribe = on('unregister', () => {
-      const wallets = getSolanaWallets()
-      const { selectedWalletName, disconnect } = store.getState()
+      const wallets = listWallets()
+      const { selectedWallet, selectedWalletName, disconnect } =
+        store.getState()
 
+      // Only a wallet in use: a saved name can still wait for `registerWallet`.
       if (
+        selectedWallet &&
         selectedWalletName &&
         !wallets.some((w) => w.name === selectedWalletName)
       ) {
@@ -104,7 +116,7 @@ export const createWalletStandardStore = ({
   const store = create<SolanaWalletStandardState>()(
     persist(
       (set, get, api) => ({
-        wallets: getSolanaWallets(),
+        wallets: listWallets(),
         selectedWallet: null,
         // Persisted separately as some wallet objects contain non-serializable properties
         selectedWalletName: null,
@@ -115,7 +127,7 @@ export const createWalletStandardStore = ({
 
         connect: async (
           walletName,
-          { silent = false, preferredAccount } = {}
+          { silent = false, preferredAccount, onDisplayUri, signal } = {}
         ) => {
           if (typeof window === 'undefined') {
             return null
@@ -134,10 +146,16 @@ export const createWalletStandardStore = ({
           if (!walletConnect) {
             throw new Error(`Wallet ${walletName} does not support connect`)
           }
+          // A third-party wallet gets only `silent`: its connect can clone the input.
+          const pairingConnect = (
+            wallet.wallet.features as Partial<WalletConnectFeatureMethods>
+          )[WalletConnectFeature]?.connect
 
           set({ connecting: true })
           try {
-            const result = await walletConnect({ silent })
+            const result = pairingConnect
+              ? await pairingConnect({ silent, onDisplayUri, signal })
+              : await walletConnect({ silent })
             const accounts = mergeAccounts(
               wallet.wallet.accounts ?? [],
               result.accounts
@@ -230,6 +248,46 @@ export const createWalletStandardStore = ({
           set({ selectedAccount: target.address })
         },
 
+        registerWallet: (wallet) => {
+          customWallets.set(wallet, (customWallets.get(wallet) ?? 0) + 1)
+          set({ wallets: listWallets() })
+
+          const {
+            selectedWalletName,
+            selectedAccount,
+            connected,
+            connecting,
+            connect,
+          } = get()
+          // The saved wallet did not exist yet when the store read its storage.
+          if (
+            autoConnect &&
+            selectedWalletName === wallet.name &&
+            !connected &&
+            !connecting
+          ) {
+            void connect(wallet.name, {
+              silent: true,
+              preferredAccount: selectedAccount ?? undefined,
+            })
+          }
+
+          let registered = true
+          return () => {
+            if (!registered) {
+              return
+            }
+            registered = false
+            const count = customWallets.get(wallet) ?? 0
+            if (count > 1) {
+              customWallets.set(wallet, count - 1)
+            } else {
+              customWallets.delete(wallet)
+            }
+            set({ wallets: listWallets() })
+          }
+        },
+
         destroy: () => {
           unsubscribeWalletEvents()
           unsubscribeRegistryEvents()
@@ -258,7 +316,7 @@ export const createWalletStandardStore = ({
               return
             }
 
-            const wallets = getSolanaWallets()
+            const wallets = listWallets()
             const targetWallet = wallets.find(
               (w) => w.name === persistedWalletName
             )

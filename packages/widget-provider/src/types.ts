@@ -25,6 +25,13 @@ export interface Account {
   status: 'connected' | 'reconnecting' | 'connecting' | 'disconnected'
 }
 
+export interface ConnectOptions {
+  /** Receives the pairing URI of a connector that has no modal of its own. */
+  onDisplayUri?: (uri: string) => void
+  /** Stops a pending connection. */
+  signal?: AbortSignal
+}
+
 export type WidgetProviderContext = {
   isEnabled: boolean
   isExternalContext: boolean
@@ -34,7 +41,8 @@ export type WidgetProviderContext = {
   installedWallets: WalletConnector[]
   connect: (
     connectorIdOrName: string,
-    onSuccess?: (address: string, chainId: number) => void
+    onSuccess?: (address: string, chainId: number) => void,
+    options?: ConnectOptions
   ) => Promise<void>
   disconnect: () => Promise<void>
   refreshWallets?: () => Promise<void>

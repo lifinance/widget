@@ -1,16 +1,19 @@
 import { ChainId, ChainType } from '@lifi/sdk'
 import { SolanaProvider as SolanaSDKProvider } from '@lifi/sdk-provider-solana'
-import { SolanaContext } from '@lifi/widget-provider'
+import { type ConnectOptions, SolanaContext } from '@lifi/widget-provider'
 import {
   type FC,
   type PropsWithChildren,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
 } from 'react'
 import { useWalletAccount } from '../hooks/useWalletAccount.js'
 import type { SolanaProviderConfig } from '../types.js'
 import { useSolanaWalletStandard as useWallet } from '../wallet-standard/useSolanaWalletStandard.js'
+import { resolveSolanaWalletConnectConfig } from '../walletconnect/config.js'
+import { getWalletConnectWallet } from '../walletconnect/createWalletConnectWallet.js'
 
 interface SolanaProviderValuesProps {
   isExternalContext: boolean
@@ -26,7 +29,23 @@ export const SolanaProviderValues: FC<
     connect,
     disconnect,
     connected,
+    registerWallet,
   } = useWallet()
+
+  // One wallet for each distinct config: a new config object with the same
+  // values must not replace the wallet, or the session would be lost.
+  const walletConnectWallet = useMemo(() => {
+    const walletConnect = resolveSolanaWalletConnectConfig(
+      config?.walletConnect
+    )
+    return walletConnect ? getWalletConnectWallet(walletConnect) : undefined
+  }, [config?.walletConnect])
+
+  useEffect(
+    () =>
+      walletConnectWallet ? registerWallet(walletConnectWallet) : undefined,
+    [walletConnectWallet, registerWallet]
+  )
 
   const { address: accountAddress } = useWalletAccount()
 
@@ -98,9 +117,10 @@ export const SolanaProviderValues: FC<
   const handleConnect = useCallback(
     async (
       walletName: string,
-      onSuccess?: (address: string, chainId: number) => void
+      onSuccess?: (address: string, chainId: number) => void,
+      options?: ConnectOptions
     ) => {
-      const address = await connect(walletName)
+      const address = await connect(walletName, options)
       if (address) {
         onSuccess?.(address, ChainId.SOL)
       }

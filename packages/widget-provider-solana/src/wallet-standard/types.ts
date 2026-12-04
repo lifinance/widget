@@ -33,6 +33,9 @@ export interface SolanaWalletStandardProps {
 export interface SelectOptions {
   silent?: boolean
   preferredAccount?: string
+  /** Receives the pairing URI of a wallet that has no modal of its own. */
+  onDisplayUri?: (uri: string) => void
+  signal?: AbortSignal
 }
 
 export interface SolanaWalletStandardActions {
@@ -42,6 +45,8 @@ export interface SolanaWalletStandardActions {
   ) => Promise<string | null>
   disconnect: () => Promise<void>
   selectAccount: (address: string) => Promise<void>
+  /** Lists a wallet that is not in the Wallet Standard registry. Returns the function that removes it. */
+  registerWallet: (wallet: Wallet) => () => void
   destroy: () => void
 }
 
