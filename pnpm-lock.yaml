@@ -2215,6 +2215,9 @@ importers:
       '@wallet-standard/features':
         specifier: ^1.1.1
         version: 1.1.1
+      '@walletconnect/universal-provider':
+        specifier: ^2.26.1
+        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@types/react@19.3.3)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1))(bufferutil@4.2.0)(db0@0.4.2)(encoding@0.1.14)(ioredis@6.1.0(supports-color@10.2.2))(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
       bs58:
         specifier: '>=4.0.1'
         version: 6.0.0

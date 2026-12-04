@@ -1,22 +1,6 @@
-import {
-  AccountRole,
-  type Address,
-  address,
-  appendTransactionMessageInstruction,
-  type Blockhash,
-  compileTransaction,
-  createTransactionMessage,
-  generateKeyPair,
-  getAddressFromPublicKey,
-  getTransactionDecoder,
-  getTransactionEncoder,
-  pipe,
-  setTransactionMessageFeePayer,
-  setTransactionMessageLifetimeUsingBlockhash,
-  signBytes,
-  verifySignature,
-} from '@solana/kit'
+import { getTransactionDecoder, signBytes, verifySignature } from '@solana/kit'
 import { describe, expect, it } from 'vitest'
+import { buildTransaction, newSigner } from './transaction.fixtures.js'
 import {
   addSignature,
   base58ToBytes,
@@ -25,57 +9,12 @@ import {
   bytesToBase64,
 } from './transaction.js'
 
-const SYSTEM_PROGRAM = address('11111111111111111111111111111111')
-const blockhash = {
-  blockhash: 'EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N' as Blockhash,
-  lastValidBlockHeight: 1n,
-}
-
-const buildTransaction = async (
-  version: 0 | 'legacy',
-  feePayer: Address,
-  secondSigner?: Address
-) => {
-  const message = pipe(
-    createTransactionMessage({ version }),
-    (m) => setTransactionMessageFeePayer(feePayer, m),
-    (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
-    (m) =>
-      appendTransactionMessageInstruction(
-        {
-          programAddress: SYSTEM_PROGRAM,
-          accounts: secondSigner
-            ? [{ address: secondSigner, role: AccountRole.READONLY_SIGNER }]
-            : [],
-          data: new Uint8Array([1, 2, 3]),
-        },
-        m
-      )
-  )
-  const transaction = compileTransaction(message)
-  return {
-    transaction,
-    bytes: new Uint8Array(getTransactionEncoder().encode(transaction)),
-  }
-}
-
-const newSigner = async () => {
-  const keyPair = await generateKeyPair()
-  return {
-    keyPair,
-    address: await getAddressFromPublicKey(keyPair.publicKey),
-  }
-}
-
 describe('addSignature', () => {
   it.each([0, 'legacy'] as const)(
     'puts the signature in the slot of the signer (%s transaction)',
     async (version) => {
       const signer = await newSigner()
-      const { transaction, bytes } = await buildTransaction(
-        version,
-        signer.address
-      )
+      const { transaction, bytes } = buildTransaction(version, signer.address)
       const signature = await signBytes(
         signer.keyPair.privateKey,
         transaction.messageBytes
@@ -99,7 +38,7 @@ describe('addSignature', () => {
   it('leaves the slot of another signer as it was', async () => {
     const feePayer = await newSigner()
     const other = await newSigner()
-    const { transaction, bytes } = await buildTransaction(
+    const { transaction, bytes } = buildTransaction(
       0,
       feePayer.address,
       other.address
@@ -124,7 +63,7 @@ describe('addSignature', () => {
   it('rejects an account that is not a signer of the transaction', async () => {
     const signer = await newSigner()
     const stranger = await newSigner()
-    const { bytes } = await buildTransaction(0, signer.address)
+    const { bytes } = buildTransaction(0, signer.address)
 
     expect(() =>
       addSignature(bytes, stranger.address, new Uint8Array(64))
@@ -133,7 +72,7 @@ describe('addSignature', () => {
 
   it('rejects a signature that is not 64 bytes', async () => {
     const signer = await newSigner()
-    const { bytes } = await buildTransaction(0, signer.address)
+    const { bytes } = buildTransaction(0, signer.address)
 
     expect(() =>
       addSignature(bytes, signer.address, new Uint8Array(63))
