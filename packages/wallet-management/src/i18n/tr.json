@@ -6,13 +6,15 @@
     "selectEcosystem": "Ekosistem seç",
     "waitingForWallet": "{{walletName}} bekleniyor",
     "availableWalletsNotFound": "Kullanılabilir cüzdan bulunamadı",
-    "connectionFailed": "{{walletName}} bağlanamadı"
+    "connectionFailed": "{{walletName}} bağlanamadı",
+    "scanQrCode": "Cüzdanınızla tarayın"
   },
   "message": {
     "connecting": "Cüzdanınızın açılır penceresinde Bağla'ya tıklayın. Cüzdanınızı göremiyor musunuz? Diğer tarayıcı pencerelerinizi kontrol edin.",
     "multipleEcosystems": "{{walletName}} birden fazla zincir ekosistemini destekliyor. Bağlanmak istediğiniz ekosistemi seçin.",
     "availableWalletsNotFound": "Uyumlu cüzdan uzantısı algılanmadı. Lütfen desteklenen bir cüzdan yükleyin ve sayfayı yenileyin. Zaten yüklüyse, etkin ve uyumlu olduğundan emin olun veya destek ekibiyle iletişime geçin.",
-    "connectionFailed": "Bir sorun oluştu. Lütfen tekrar deneyin."
+    "connectionFailed": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+    "scanQrCode": "QR kodu cüzdan uygulamanızla tarayın. Ya da bağlantıyı kopyalayıp cüzdanınıza yapıştırın."
   },
   "tags": {
     "connected": "Bağlı",
@@ -20,5 +22,9 @@
     "installed": "Yüklü",
     "qrCode": "QR kod",
     "getStarted": "Başla"
+  },
+  "button": {
+    "copyLink": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı"
   }
 }

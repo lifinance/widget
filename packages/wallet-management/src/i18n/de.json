@@ -6,13 +6,15 @@
     "selectEcosystem": "Ökosystem auswählen",
     "waitingForWallet": "Warten auf {{walletName}}",
     "availableWalletsNotFound": "Keine verfügbaren Wallets gefunden",
-    "connectionFailed": "Verbindung mit {{walletName}} fehlgeschlagen"
+    "connectionFailed": "Verbindung mit {{walletName}} fehlgeschlagen",
+    "scanQrCode": "Mit deiner Wallet scannen"
   },
   "message": {
     "connecting": "Klicke im Pop-up deiner Wallet auf „Verbinden“. Du siehst deine Wallet nicht? Prüfe deine anderen Browserfenster.",
     "multipleEcosystems": "{{walletName}} unterstützt mehrere Chain-Ökosysteme. Wähle aus, mit welchem du dich verbinden möchtest.",
     "availableWalletsNotFound": "Keine kompatiblen Wallet-Erweiterungen gefunden. Bitte installiere eine unterstützte Wallet und lade die Seite neu. Falls sie bereits installiert ist, stelle sicher, dass sie aktiviert und kompatibel ist, oder kontaktiere den Support.",
-    "connectionFailed": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "connectionFailed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "scanQrCode": "Scanne den QR-Code mit deiner Wallet-App. Oder kopiere den Link und füge ihn in deiner Wallet ein."
   },
   "tags": {
     "connected": "Verbunden",
@@ -20,5 +22,9 @@
     "installed": "Installiert",
     "qrCode": "QR-Code",
     "getStarted": "Loslegen"
+  },
+  "button": {
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert"
   }
 }

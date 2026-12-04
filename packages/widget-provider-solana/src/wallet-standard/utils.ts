@@ -35,13 +35,14 @@ export const toWalletInfo = (wallet: Wallet): WalletInfo => ({
     hasFeature(wallet, 'standard:disconnect'),
 })
 
-export const getSolanaWallets = (): WalletInfo[] => {
+export const getSolanaWallets = (
+  customWallets: readonly Wallet[] = []
+): WalletInfo[] => {
   if (typeof window === 'undefined') {
     return []
   }
   const seen = new Set<string>()
-  return getWallets()
-    .get()
+  return [...getWallets().get(), ...customWallets]
     .filter((w) => isSolanaWallet(w) && !seen.has(w.name) && seen.add(w.name))
     .map(toWalletInfo)
 }

@@ -1510,6 +1510,9 @@ importers:
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
+      qr:
+        specifier: ^0.7.2
+        version: 0.7.2
       react-i18next:
         specifier: ^18.0.3
         version: 18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
@@ -2203,6 +2206,9 @@ importers:
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
+      '@solana/kit':
+        specifier: ^8.6.0
+        version: 8.6.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
       '@wallet-standard/app':
         specifier: ^1.1.1
         version: 1.1.1
@@ -2212,6 +2218,12 @@ importers:
       '@wallet-standard/features':
         specifier: ^1.1.1
         version: 1.1.1
+      '@walletconnect/keyvaluestorage':
+        specifier: ^1.1.1
+        version: 1.1.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@types/react@19.3.3)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1))(db0@0.4.2)(ioredis@6.1.0(supports-color@10.2.2))
+      '@walletconnect/universal-provider':
+        specifier: ^2.26.1
+        version: 2.26.1(@react-native-async-storage/async-storage@3.1.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(@types/react@19.3.3)(bufferutil@4.2.0)(react@19.3.1)(supports-color@10.2.2)(utf-8-validate@6.0.6))(react@19.3.1))(bufferutil@4.2.0)(db0@0.4.2)(encoding@0.1.14)(ioredis@6.1.0(supports-color@10.2.2))(typescript@7.0.2)(utf-8-validate@6.0.6)(zod@4.6.7)
       bs58:
         specifier: '>=4.0.1'
         version: 6.0.0
@@ -2222,6 +2234,9 @@ importers:
       cpy-cli:
         specifier: ^7.0.0
         version: 7.0.0
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6)
       madge:
         specifier: ^8.0.0
         version: 8.0.0(supports-color@10.2.2)(typescript@7.0.2)
@@ -2231,6 +2246,9 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(happy-dom@21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6))(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/widget-provider-stellar:
     dependencies:

@@ -6,13 +6,15 @@
     "selectEcosystem": "Seleziona un ecosistema",
     "waitingForWallet": "In attesa di {{walletName}}",
     "availableWalletsNotFound": "Nessun wallet disponibile",
-    "connectionFailed": "Impossibile connettere {{walletName}}"
+    "connectionFailed": "Impossibile connettere {{walletName}}",
+    "scanQrCode": "Scansiona con il tuo wallet"
   },
   "message": {
     "connecting": "Clicca su Connetti nel popup del wallet. Non vedi il tuo wallet? Controlla le altre finestre del browser.",
     "multipleEcosystems": "{{walletName}} supporta più ecosistemi di chain. Seleziona quello a cui connetterti.",
     "availableWalletsNotFound": "Nessuna estensione wallet compatibile rilevata. Installa un wallet supportato e ricarica la pagina. Se è già installato, assicurati che sia attivo e compatibile oppure contatta l'assistenza.",
-    "connectionFailed": "Qualcosa è andato storto. Riprova."
+    "connectionFailed": "Qualcosa è andato storto. Riprova.",
+    "scanQrCode": "Scansiona il codice QR con l'app del tuo wallet. Oppure copia il link e incollalo nel tuo wallet."
   },
   "tags": {
     "connected": "Connesso",
@@ -20,5 +22,9 @@
     "installed": "Installato",
     "qrCode": "Codice QR",
     "getStarted": "Inizia"
+  },
+  "button": {
+    "copyLink": "Copia link",
+    "linkCopied": "Link copiato"
   }
 }

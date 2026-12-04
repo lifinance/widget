@@ -46,7 +46,7 @@ export const widgetBaseConfig: WidgetConfig = {
       walletConnect: true,
     }),
     SuiProvider(),
-    SolanaProvider(),
+    SolanaProvider({ walletConnect: true }),
     StellarProvider(),
     BitcoinProvider(),
     ZcashProvider(),

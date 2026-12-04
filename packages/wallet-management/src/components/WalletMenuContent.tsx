@@ -34,6 +34,7 @@ import { StellarListItemButton } from './StellarListItemButton.js'
 import { SuiListItemButton } from './SuiListItemButton.js'
 import { TronListItemButton } from './TronListItemButton.js'
 import type { WalletListItemButtonProps } from './types.js'
+import { WalletConnectPairing } from './WalletConnectPairing.js'
 import { WalletInfoDisplay } from './WalletInfoDisplay.js'
 import { WalletMenuContentEmpty } from './WalletMenuContentEmpty.js'
 import { walletMenuReducer, type WalletMenuState } from './walletMenuReducer.js'
@@ -82,11 +83,33 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
     dispatch({ type: 'SHOW_MULTI_ECOSYSTEM', id })
   }
 
-  const handleConnecting = (id: string) => {
-    dispatch({ type: 'SHOW_CONNECTING', id })
+  const cancelConnectRef = useRef<() => void>(undefined)
+
+  const cancelConnect = () => {
+    cancelConnectRef.current?.()
+    cancelConnectRef.current = undefined
+  }
+
+  // The menu unmounts on close: a pairing QR code that nobody sees must not stay pending.
+  useEffect(() => cancelConnect, [])
+
+  const handleConnecting = (
+    id: string,
+    cancel?: () => void,
+    pairing?: boolean
+  ) => {
+    // The user can pick another wallet while the list still closes.
+    cancelConnect()
+    cancelConnectRef.current = cancel
+    dispatch({ type: 'SHOW_CONNECTING', id, pairing })
+  }
+
+  const handleDisplayUri = (id: string, uri: string) => {
+    dispatch({ type: 'SHOW_PAIRING_URI', id, uri })
   }
 
   const handleBack = () => {
+    cancelConnect()
     if (openedWithWalletId) {
       if (state.view === 'connecting') {
         dispatch({
@@ -144,6 +167,9 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
   filteredWalletsRef.current = filteredWallets
 
   useEffect(() => {
+    // This effect leaves the connecting view, so a pending pairing must stop.
+    cancelConnectRef.current?.()
+    cancelConnectRef.current = undefined
     const walletId = walletChainArgs?.walletId
     if (!walletId) {
       dispatch({ type: 'SHOW_WALLET_LIST' })
@@ -159,6 +185,7 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
 
   const isMultiEcosystem = state.view === 'multi-ecosystem'
   const isConnecting = state.view === 'connecting'
+  const showsPairing = Boolean(state.pairing || state.pairingUri)
 
   // We need to preserve selectedWallet between re-renders to avoid empty state once wallet is connected
   let selectedWallet = state.selectedWalletId
@@ -222,7 +249,10 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
         tagType={tagType}
         connector={connector}
         onConnected={onClose}
-        onConnecting={() => handleConnecting(id)}
+        onConnecting={(cancel) =>
+          handleConnecting(id, cancel, connector.pairsByUri)
+        }
+        onDisplayUri={(uri) => handleDisplayUri(id, uri)}
         onError={(error) => handleError(id, name, error)}
       />
     ) : null
@@ -280,7 +310,9 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
           {isMultiEcosystem
             ? t('title.selectEcosystem')
             : isConnecting
-              ? t('title.connecting')
+              ? showsPairing
+                ? t('title.scanQrCode')
+                : t('title.connecting')
               : walletChainLabel
                 ? t('title.selectWalletWithChain', {
                     chainLabel: walletChainLabel,
@@ -410,13 +442,17 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
             timeout={{ appear: 225, enter: 225, exit: 100 }}
           >
             <div>
-              <WalletInfoDisplay
-                selectedWallet={selectedWallet}
-                title={t('title.waitingForWallet', {
-                  walletName: selectedWallet?.name,
-                })}
-                message={t('message.connecting')}
-              />
+              {showsPairing ? (
+                <WalletConnectPairing uri={state.pairingUri} />
+              ) : (
+                <WalletInfoDisplay
+                  selectedWallet={selectedWallet}
+                  title={t('title.waitingForWallet', {
+                    walletName: selectedWallet?.name,
+                  })}
+                  message={t('message.connecting')}
+                />
+              )}
             </div>
           </Fade>
         </Collapse>

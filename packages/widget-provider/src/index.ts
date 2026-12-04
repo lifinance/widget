@@ -13,6 +13,7 @@ export { useChainTypeFromAddress } from './hooks/useChainTypeFromAddress.js'
 export { useSDKProviders } from './hooks/useSDKProviders.js'
 export type {
   Account,
+  ConnectOptions,
   EthereumProviderContext,
   SDKProviderFactory,
   WalletConnector,

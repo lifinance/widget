@@ -12,6 +12,8 @@
     "build:prerelease": "node ../../scripts/prerelease.js && cpy '../../README.md' .",
     "build:postrelease": "node ../../scripts/postrelease.js && rm -rf README.md",
     "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:affected": "vitest run --since-last-run",
     "check:types": "tsc --noEmit",
     "check:circular-deps": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx')",
     "check:circular-deps-graph": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx') --image graph.svg"
@@ -40,9 +42,12 @@
     "@lifi/sdk": "^4.14.0",
     "@lifi/sdk-provider-solana": "^4.3.10",
     "@lifi/widget-provider": "workspace:*",
+    "@solana/kit": "^8.6.0",
     "@wallet-standard/app": "^1.1.1",
     "@wallet-standard/base": "^1.1.1",
     "@wallet-standard/features": "^1.1.1",
+    "@walletconnect/keyvaluestorage": "^1.1.1",
+    "@walletconnect/universal-provider": "^2.26.1",
     "zustand": "^5.1.0"
   },
   "peerDependencies": {
@@ -51,8 +56,10 @@
   },
   "devDependencies": {
     "cpy-cli": "^7.0.0",
+    "happy-dom": "^21.0.4",
     "madge": "^8.0.0",
     "react": "^19.3.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

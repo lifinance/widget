@@ -11,3 +11,7 @@ export type {
   WalletStandardConfig,
 } from './wallet-standard/types.js'
 export { useSolanaWalletStandard } from './wallet-standard/useSolanaWalletStandard.js'
+export type {
+  SolanaWalletConnectConfig,
+  SolanaWalletConnectMetadata,
+} from './walletconnect/config.js'

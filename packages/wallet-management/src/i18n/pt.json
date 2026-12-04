@@ -6,13 +6,15 @@
     "selectEcosystem": "Selecionar ecossistema",
     "waitingForWallet": "Aguardando {{walletName}}",
     "availableWalletsNotFound": "Nenhuma carteira disponível encontrada",
-    "connectionFailed": "Não foi possível conectar {{walletName}}"
+    "connectionFailed": "Não foi possível conectar {{walletName}}",
+    "scanQrCode": "Escaneie com sua carteira"
   },
   "message": {
     "connecting": "Clique em Conectar no pop-up da sua carteira. Não está vendo sua carteira? Verifique as outras janelas do navegador.",
     "multipleEcosystems": "{{walletName}} é compatível com vários ecossistemas de redes. Selecione qual você quer conectar.",
     "availableWalletsNotFound": "Nenhuma extensão de carteira compatível foi detectada. Instale uma carteira suportada e atualize a página. Se ela já estiver instalada, verifique se está ativada e é compatível, ou entre em contato com o suporte.",
-    "connectionFailed": "Algo deu errado. Tente novamente."
+    "connectionFailed": "Algo deu errado. Tente novamente.",
+    "scanQrCode": "Escaneie o QR Code com o app da sua carteira. Ou copie o link e cole na sua carteira."
   },
   "tags": {
     "connected": "Conectada",
@@ -20,5 +22,9 @@
     "installed": "Instalada",
     "qrCode": "QR Code",
     "getStarted": "Começar"
+  },
+  "button": {
+    "copyLink": "Copiar link",
+    "linkCopied": "Link copiado"
   }
 }
