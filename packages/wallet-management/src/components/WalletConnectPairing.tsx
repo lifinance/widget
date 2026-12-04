@@ -44,7 +44,8 @@ export const WalletConnectPairing = ({
       <Box
         sx={{
           width: '100%',
-          maxWidth: 280,
+          // On a short screen, the copy button below must stay in view.
+          maxWidth: 'min(280px, 36vh)',
           aspectRatio: '1',
           borderRadius: '12px',
           overflow: 'hidden',
