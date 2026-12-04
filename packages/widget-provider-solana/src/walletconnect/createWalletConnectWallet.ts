@@ -44,7 +44,15 @@ export type WalletConnectFeatureMethods = {
 
 /** The part of `UniversalProvider` that the wallet uses. */
 export interface WalletConnectProvider {
+  /** The session that requests use. At load, it is the first session in storage. */
   session?: WalletConnectSession
+  client: {
+    session: { getAll(): WalletConnectSession[] }
+    disconnect(params: {
+      topic: string
+      reason: { code: number; message: string }
+    }): Promise<void>
+  }
   connect(params: {
     optionalNamespaces: { solana: SolanaNamespaceProposal }
   }): Promise<WalletConnectSession | undefined>
@@ -126,6 +134,8 @@ const toWalletAccount = ({ address }: SessionAccount): WalletAccount => ({
 const abortError = (): Error =>
   new DOMException('The connection request was cancelled.', 'AbortError')
 
+const userDisconnected = { code: 6000, message: 'User disconnected.' }
+
 const invalidResponse = (): Error =>
   new Error('The wallet returned an invalid response.')
 
@@ -198,11 +208,38 @@ export const createWalletConnectWallet = (
     }
   }
 
+  // The provider restores the first session in storage. A second one (a failed
+  // disconnect, or an old pairing URI that a wallet approved late) could come
+  // back in place of the one the user means, so only one may stay.
+  const endOtherSessions = async (loaded: WalletConnectProvider) => {
+    for (const { topic } of loaded.client.session.getAll()) {
+      if (topic === loaded.session?.topic) {
+        continue
+      }
+      try {
+        await loaded.client.disconnect({ topic, reason: userDisconnected })
+      } catch (error) {
+        console.warn('Failed to end a stale WalletConnect session:', error)
+      }
+    }
+  }
+
+  const endAllSessions = async (loaded: WalletConnectProvider) => {
+    if (loaded.session) {
+      await endSession(loaded)
+    }
+    await endOtherSessions(loaded)
+  }
+
+  const isProposalFresh = (): boolean =>
+    proposal !== undefined &&
+    Date.now() - proposal.createdAt <= PROPOSAL_REUSE_MS
+
   // The relay cannot cancel a proposal, and a second one would leave the first
   // open: a wallet could still approve it, and this wallet would never know.
   // So a pending proposal is used again until it is near its expiry.
   const getProposal = (loaded: WalletConnectProvider): Proposal => {
-    if (proposal && Date.now() - proposal.createdAt <= PROPOSAL_REUSE_MS) {
+    if (proposal && isProposalFresh()) {
       return proposal
     }
     const started: Proposal = {
@@ -227,6 +264,12 @@ export const createWalletConnectWallet = (
 
   const restore = async (): Promise<StandardConnectOutput> => {
     const loaded = await getProvider()
+    if (loaded.client.session.getAll().length > 1) {
+      // It is not known which session the user means, so none is restored.
+      await endAllSessions(loaded)
+      setSession(undefined, false)
+      throw new Error('No WalletConnect session to restore.')
+    }
     setSession(loaded.session, false)
     if (!accounts.length) {
       // A session that this wallet cannot use must not come back on each reload.
@@ -284,12 +327,11 @@ export const createWalletConnectWallet = (
 
     try {
       const loaded = await Promise.race([getProvider(), cancellation])
-      setSession(loaded.session, false)
-      if (accounts.length) {
-        return { accounts }
-      }
-      if (loaded.session) {
-        await endSession(loaded)
+      // An explicit connect always pairs anew: a stored session can be one that
+      // the user disconnected while the relay did not answer. Not while a
+      // proposal is pending: to end a session also expires each pairing.
+      if (!isProposalFresh()) {
+        await Promise.race([endAllSessions(loaded), cancellation])
       }
       const pending = getProposal(loaded)
       if (pending.uri) {
@@ -300,6 +342,7 @@ export const createWalletConnectWallet = (
         await endSession(loaded)
         throw new Error('The wallet did not share a Solana account.')
       }
+      void endOtherSessions(loaded)
       return { accounts }
     } finally {
       signal?.removeEventListener('abort', onAbort)

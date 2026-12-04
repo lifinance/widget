@@ -1,3 +1,5 @@
+import { base58ToBytes } from './transaction.js'
+
 export const SOLANA_MAINNET = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'
 // Some wallets (Fireblocks) approve only the id that WalletConnect deprecated.
 export const SOLANA_MAINNET_DEPRECATED =
@@ -40,14 +42,37 @@ export interface SessionAccount {
   chainId: string
 }
 
+// A wallet can key a namespace by a chain id (`solana:5eykt…`) in place of `solana`.
+const getSolanaNamespaces = (
+  session: WalletConnectSession | undefined
+): { accounts: string[]; methods: string[] }[] =>
+  Object.entries(session?.namespaces ?? {})
+    .filter(([key]) => key === 'solana' || key.startsWith('solana:'))
+    .map(([, namespace]) => namespace)
+
+const isSolanaAddress = (address: string): boolean => {
+  try {
+    return base58ToBytes(address).length === 32
+  } catch {
+    return false
+  }
+}
+
 export const getSessionAccounts = (
   session: WalletConnectSession | undefined
 ): SessionAccount[] => {
   const accounts = new Map<string, string>()
-  for (const account of session?.namespaces.solana?.accounts ?? []) {
+  for (const account of getSolanaNamespaces(session).flatMap(
+    (namespace) => namespace.accounts
+  )) {
     const [namespace, reference, address] = account.split(':')
     const chainId = `${namespace}:${reference}`
-    if (!address || !mainnetChainIds.includes(chainId)) {
+    // An address that does not decode would make each connect and each restore throw.
+    if (
+      !address ||
+      !mainnetChainIds.includes(chainId) ||
+      !isSolanaAddress(address)
+    ) {
       continue
     }
     if (accounts.get(address) !== SOLANA_MAINNET) {
@@ -60,4 +85,7 @@ export const getSessionAccounts = (
 export const hasSessionMethod = (
   session: WalletConnectSession | undefined,
   method: string
-): boolean => session?.namespaces.solana?.methods.includes(method) ?? false
+): boolean =>
+  getSolanaNamespaces(session).some((namespace) =>
+    namespace.methods.includes(method)
+  )

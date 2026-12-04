@@ -6,6 +6,7 @@ import { useWalletManagementEvents } from '../hooks/useWalletManagementEvents.js
 import { getChainTypeIcon } from '../icons.js'
 import { WalletManagementEvent } from '../types/events.js'
 import { WalletTagType } from '../types/walletTagType.js'
+import { isCancelledAttempt } from '../utils/isCancelledAttempt.js'
 import { CardListItemButton } from './CardListItemButton.js'
 import type { WalletListItemButtonProps } from './types.js'
 
@@ -75,7 +76,10 @@ export const createEcosystemListItemButton = ({
           onError?.(new Error('Wallet did not return an address.'))
         }
       } catch (error) {
-        onError?.(error)
+        // The user left this attempt (back or close): there is nothing to report.
+        if (!isCancelledAttempt(controller.signal, error)) {
+          onError?.(error)
+        }
       }
     }
 

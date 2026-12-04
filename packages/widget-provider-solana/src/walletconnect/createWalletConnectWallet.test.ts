@@ -69,8 +69,10 @@ const evmSession: WalletConnectSession = {
 
 type Listener = (...args: any[]) => void
 
-const createFakeProvider = (storedSession?: WalletConnectSession) => {
+const createFakeProvider = (...storedSessions: WalletConnectSession[]) => {
   const listeners = new Map<string, Set<Listener>>()
+  /** What the sign client has in storage. The provider uses the first one. */
+  const sessions = [...storedSessions]
   const pending: {
     resolve: (session: WalletConnectSession | undefined) => void
     reject: (error: unknown) => void
@@ -80,8 +82,20 @@ const createFakeProvider = (storedSession?: WalletConnectSession) => {
       listener(...args)
     }
   }
+  const remove = (topic: string | undefined) => {
+    const index = sessions.findIndex((session) => session.topic === topic)
+    if (index >= 0) {
+      sessions.splice(index, 1)
+    }
+  }
   const provider = {
-    session: storedSession,
+    session: sessions[0] as WalletConnectSession | undefined,
+    client: {
+      session: { getAll: () => [...sessions] },
+      disconnect: vi.fn(async ({ topic }: { topic: string }) => {
+        remove(topic)
+      }),
+    },
     connect: vi.fn(
       () =>
         new Promise<WalletConnectSession | undefined>((resolve, reject) => {
@@ -89,6 +103,7 @@ const createFakeProvider = (storedSession?: WalletConnectSession) => {
         })
     ),
     disconnect: vi.fn(async () => {
+      remove(provider.session?.topic)
       provider.session = undefined
     }),
     request: vi.fn(),
@@ -98,9 +113,11 @@ const createFakeProvider = (storedSession?: WalletConnectSession) => {
   }
   return {
     provider: provider as typeof provider & WalletConnectProvider,
+    sessions,
     emit,
     /** Settles the oldest proposal the wallet has not answered yet. */
     approve: (session: WalletConnectSession) => {
+      sessions.push(session)
       provider.session = session
       pending.shift()!.resolve(session)
     },
@@ -126,8 +143,8 @@ type Features = StandardConnectFeature &
 
 const features = (wallet: Wallet) => wallet.features as unknown as Features
 
-const setup = (storedSession?: WalletConnectSession) => {
-  const fake = createFakeProvider(storedSession)
+const setup = (...storedSessions: WalletConnectSession[]) => {
+  const fake = createFakeProvider(...storedSessions)
   const loadProvider = vi.fn(async () => fake.provider)
   const wallet = createWalletConnectWallet(config, loadProvider)
   const connect = features(wallet)['lifi:walletConnect'].connect
@@ -210,6 +227,21 @@ describe('silent connect', () => {
     expect(provider.disconnect).toHaveBeenCalledOnce()
   })
 
+  it('does not restore when storage holds more than one session, because it is not known which one the user means', async () => {
+    const { connect, provider, sessions, wallet } = setup(
+      solanaSession([ADDRESS_A], { topic: 'old' }),
+      solanaSession([ADDRESS_B], { topic: 'new' })
+    )
+
+    await expect(connect({ silent: true })).rejects.toThrow(
+      'No WalletConnect session to restore.'
+    )
+
+    expect(sessions).toEqual([])
+    expect(wallet.accounts).toEqual([])
+    expect(provider.connect).not.toHaveBeenCalled()
+  })
+
   it('goes through standard:connect too', async () => {
     const { wallet } = setup(solanaSession([ADDRESS_A]))
 
@@ -261,6 +293,61 @@ describe('connect', () => {
 
     expect(accounts.map((account) => account.address)).toEqual([ADDRESS_A])
     expect(provider.connect).toHaveBeenCalledOnce()
+  })
+
+  it('pairs anew when a session is in storage, and ends that session first', async () => {
+    const { connect, provider, sessions, approve } = setup(
+      solanaSession([ADDRESS_A], { topic: 'stored' })
+    )
+    const onDisplayUri = vi.fn()
+
+    const result = connect({ onDisplayUri })
+    await flush()
+    expect(sessions).toEqual([])
+    expect(provider.connect).toHaveBeenCalledOnce()
+    approve(solanaSession([ADDRESS_B], { topic: 'fresh' }))
+    const { accounts } = await result
+
+    expect(accounts.map((account) => account.address)).toEqual([ADDRESS_B])
+  })
+
+  it('does not give the old session back after a disconnect that failed on the relay', async () => {
+    const { connect, provider, approve, wallet } = await connected(
+      solanaSession([ADDRESS_A], { topic: 'first' })
+    )
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    // The relay is down: the session stays in the provider and in storage.
+    provider.disconnect.mockRejectedValueOnce(new Error('Relay is down.'))
+    await features(wallet)['standard:disconnect'].disconnect()
+    expect(provider.session?.topic).toBe('first')
+
+    const onDisplayUri = vi.fn()
+    const result = connect({ onDisplayUri })
+    await flush()
+    expect(provider.connect).toHaveBeenCalledTimes(2)
+    approve(solanaSession([ADDRESS_B], { topic: 'second' }))
+    const { accounts } = await result
+
+    expect(accounts.map((account) => account.address)).toEqual([ADDRESS_B])
+    warn.mockRestore()
+  })
+
+  it('ends another stored session after a connect, so that a reload cannot restore the wrong one', async () => {
+    const { connect, provider, sessions, approve } = setup()
+
+    const result = connect({ onDisplayUri: () => {} })
+    await flush()
+    // A session that this wallet never learned of (an old pairing URI that a wallet approved late).
+    sessions.push(solanaSession([ADDRESS_A], { topic: 'unknown' }))
+    approve(solanaSession([ADDRESS_B], { topic: 'approved' }))
+    await result
+    await flush()
+
+    expect(provider.client.disconnect).toHaveBeenCalledExactlyOnceWith({
+      topic: 'unknown',
+      reason: { code: 6000, message: 'User disconnected.' },
+    })
+    expect(sessions.map((session) => session.topic)).toEqual(['approved'])
   })
 
   it('rejects a session without a Solana account and deletes it', async () => {

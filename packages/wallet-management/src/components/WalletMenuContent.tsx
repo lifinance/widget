@@ -25,7 +25,6 @@ import type { WalletTagType } from '../types/walletTagType.js'
 import { ElementId } from '../utils/elements.js'
 import { getConnectorId } from '../utils/getConnectorId.js'
 import { getSortedByTags } from '../utils/getSortedByTags.js'
-import { isAbortError } from '../utils/isAbortError.js'
 import { getConnectorTagType, getWalletTagType } from '../utils/walletTags.js'
 import { BitcoinListItemButton } from './BitcoinListItemButton.js'
 import { CardListItemButton } from './CardListItemButton.js'
@@ -94,9 +93,15 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
   // The menu unmounts on close: a pairing QR code that nobody sees must not stay pending.
   useEffect(() => cancelConnect, [])
 
-  const handleConnecting = (id: string, cancel?: () => void) => {
+  const handleConnecting = (
+    id: string,
+    cancel?: () => void,
+    pairing?: boolean
+  ) => {
+    // The user can pick another wallet while the list still closes.
+    cancelConnect()
     cancelConnectRef.current = cancel
-    dispatch({ type: 'SHOW_CONNECTING', id })
+    dispatch({ type: 'SHOW_CONNECTING', id, pairing })
   }
 
   const handleDisplayUri = (id: string, uri: string) => {
@@ -120,10 +125,6 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
   }
 
   const handleError = (id: string, walletName: string, error: unknown) => {
-    // The user left the attempt (back or close): there is nothing to report.
-    if (isAbortError(error)) {
-      return
-    }
     console.error('Wallet connection failed:', error)
     dispatch({ type: 'HANDLE_ERROR', id, walletName, error })
   }
@@ -166,6 +167,9 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
   filteredWalletsRef.current = filteredWallets
 
   useEffect(() => {
+    // This effect leaves the connecting view, so a pending pairing must stop.
+    cancelConnectRef.current?.()
+    cancelConnectRef.current = undefined
     const walletId = walletChainArgs?.walletId
     if (!walletId) {
       dispatch({ type: 'SHOW_WALLET_LIST' })
@@ -181,6 +185,7 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
 
   const isMultiEcosystem = state.view === 'multi-ecosystem'
   const isConnecting = state.view === 'connecting'
+  const showsPairing = Boolean(state.pairing || state.pairingUri)
 
   // We need to preserve selectedWallet between re-renders to avoid empty state once wallet is connected
   let selectedWallet = state.selectedWalletId
@@ -244,7 +249,9 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
         tagType={tagType}
         connector={connector}
         onConnected={onClose}
-        onConnecting={(cancel) => handleConnecting(id, cancel)}
+        onConnecting={(cancel) =>
+          handleConnecting(id, cancel, connector.pairsByUri)
+        }
         onDisplayUri={(uri) => handleDisplayUri(id, uri)}
         onError={(error) => handleError(id, name, error)}
       />
@@ -303,7 +310,7 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
           {isMultiEcosystem
             ? t('title.selectEcosystem')
             : isConnecting
-              ? state.pairingUri
+              ? showsPairing
                 ? t('title.scanQrCode')
                 : t('title.connecting')
               : walletChainLabel
@@ -435,7 +442,7 @@ export const WalletMenuContent: React.FC<WalletMenuContentProps> = ({
             timeout={{ appear: 225, enter: 225, exit: 100 }}
           >
             <div>
-              {state.pairingUri ? (
+              {showsPairing ? (
                 <WalletConnectPairing uri={state.pairingUri} />
               ) : (
                 <WalletInfoDisplay

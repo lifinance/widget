@@ -113,6 +113,39 @@ describe('getSessionAccounts', () => {
     ).toEqual([ADDRESS_B, ADDRESS_A])
   })
 
+  it('reads a namespace that the wallet keyed by a chain id', () => {
+    expect(
+      getSessionAccounts(
+        session({
+          [SOLANA_MAINNET]: {
+            accounts: [`${SOLANA_MAINNET}:${ADDRESS_A}`],
+            methods: [],
+          },
+        })
+      )
+    ).toEqual([{ address: ADDRESS_A, chainId: SOLANA_MAINNET }])
+  })
+
+  it.each([
+    ['text that is not base58', 'not-a-base58-address!'],
+    ['an EVM address', '0x0C12f28E1b2B9A9A1bE0B3Cd0A1A0B5C2D270b92'],
+    ['a key of the wrong length', '2g'],
+  ])('ignores an account whose address is %s', (_label, address) => {
+    expect(
+      getSessionAccounts(
+        session({
+          solana: {
+            accounts: [
+              `${SOLANA_MAINNET}:${address}`,
+              `${SOLANA_MAINNET}:${ADDRESS_A}`,
+            ],
+            methods: [],
+          },
+        })
+      )
+    ).toEqual([{ address: ADDRESS_A, chainId: SOLANA_MAINNET }])
+  })
+
   it('ignores a malformed account id', () => {
     expect(
       getSessionAccounts(
@@ -131,5 +164,16 @@ describe('hasSessionMethod', () => {
     expect(hasSessionMethod(value, 'solana_signTransaction')).toBe(true)
     expect(hasSessionMethod(value, 'solana_signAllTransactions')).toBe(false)
     expect(hasSessionMethod(undefined, 'solana_signTransaction')).toBe(false)
+  })
+
+  it('reads the methods of a namespace that the wallet keyed by a chain id', () => {
+    const value = session({
+      [SOLANA_MAINNET_DEPRECATED]: {
+        accounts: [],
+        methods: ['solana_signMessage'],
+      },
+    })
+    expect(hasSessionMethod(value, 'solana_signMessage')).toBe(true)
+    expect(hasSessionMethod(value, 'solana_signTransaction')).toBe(false)
   })
 })

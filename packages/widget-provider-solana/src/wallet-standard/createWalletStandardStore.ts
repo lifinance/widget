@@ -26,6 +26,11 @@ export const createWalletStandardStore = ({
 
   // Wallets that are not in the Wallet Standard registry, with a count for each registration.
   const customWallets = new Map<Wallet, number>()
+
+  // A connect can wait for a long time (a session restore, a QR code). Only
+  // the newest one may write its result, or it would overwrite a wallet that
+  // the user connected in that time.
+  let connectAttempt = 0
   const listWallets = () => getSolanaWallets(Array.from(customWallets.keys()))
 
   let onWalletEventUnsubscribe: (() => void) | null = null
@@ -151,11 +156,15 @@ export const createWalletStandardStore = ({
             wallet.wallet.features as Partial<WalletConnectFeatureMethods>
           )[WalletConnectFeature]?.connect
 
+          const attempt = ++connectAttempt
           set({ connecting: true })
           try {
             const result = pairingConnect
               ? await pairingConnect({ silent, onDisplayUri, signal })
               : await walletConnect({ silent })
+            if (attempt !== connectAttempt) {
+              return null
+            }
             const accounts = mergeAccounts(
               wallet.wallet.accounts ?? [],
               result.accounts
@@ -182,14 +191,16 @@ export const createWalletStandardStore = ({
 
             return resolvedAccount
           } catch (e) {
-            set({
-              selectedWallet: null,
-              selectedWalletName: null,
-              connected: false,
-              connecting: false,
-              accounts: [],
-              selectedAccount: null,
-            })
+            if (attempt === connectAttempt) {
+              set({
+                selectedWallet: null,
+                selectedWalletName: null,
+                connected: false,
+                connecting: false,
+                accounts: [],
+                selectedAccount: null,
+              })
+            }
             if (!silent) {
               throw e
             }

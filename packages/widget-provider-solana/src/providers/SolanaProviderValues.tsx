@@ -13,7 +13,10 @@ import { useWalletAccount } from '../hooks/useWalletAccount.js'
 import type { SolanaProviderConfig } from '../types.js'
 import { useSolanaWalletStandard as useWallet } from '../wallet-standard/useSolanaWalletStandard.js'
 import { resolveSolanaWalletConnectConfig } from '../walletconnect/config.js'
-import { getWalletConnectWallet } from '../walletconnect/createWalletConnectWallet.js'
+import {
+  getWalletConnectWallet,
+  WalletConnectFeature,
+} from '../walletconnect/createWalletConnectWallet.js'
 
 interface SolanaProviderValuesProps {
   isExternalContext: boolean
@@ -110,6 +113,9 @@ export const SolanaProviderValues: FC<
           name: wallet.name,
           icon: wallet.icon,
           wallet: wallet.wallet,
+          ...(WalletConnectFeature in wallet.wallet.features && {
+            pairsByUri: true,
+          }),
         })),
     [wallets]
   )

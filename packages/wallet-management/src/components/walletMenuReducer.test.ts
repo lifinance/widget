@@ -137,12 +137,31 @@ describe('walletMenuReducer', () => {
     ).toEqual({ walletName: 'Varial', message: 'm' })
   })
 
-  describe('pairing URI', () => {
+  describe('pairing by URI', () => {
     const connecting: WalletMenuState = {
       view: 'connecting',
       selectedWalletId: 'walletConnect',
+      pairing: true,
     }
     const pairing: WalletMenuState = { ...connecting, pairingUri: 'wc:uri' }
+
+    it('marks the connecting view of a connector that pairs by URI, so the view can show a placeholder before the URI comes', () => {
+      expect(
+        walletMenuReducer(
+          { view: 'wallet-list' },
+          { type: 'SHOW_CONNECTING', id: 'walletConnect', pairing: true }
+        )
+      ).toEqual(connecting)
+    })
+
+    it('does not mark the connecting view of another connector', () => {
+      expect(
+        walletMenuReducer(
+          { view: 'wallet-list' },
+          { type: 'SHOW_CONNECTING', id: 'metaMask' }
+        )
+      ).toEqual({ view: 'connecting', selectedWalletId: 'metaMask' })
+    })
 
     it('shows the pairing URI of the wallet that is connecting', () => {
       expect(
@@ -180,31 +199,24 @@ describe('walletMenuReducer', () => {
       }
     )
 
-    it('keeps the pairing URI while the view closes on Back, so the QR code does not change during the animation', () => {
+    // The view that closes stays on screen for the animation: it must not change.
+    it('keeps the pairing view while it closes on Back to the list', () => {
       expect(walletMenuReducer(pairing, { type: 'SHOW_WALLET_LIST' })).toEqual({
+        ...pairing,
         view: 'wallet-list',
-        selectedWalletId: 'walletConnect',
-        pairingUri: 'wc:uri',
       })
     })
 
-    it('drops the pairing URI on a new connect', () => {
-      expect(
-        walletMenuReducer(pairing, { type: 'SHOW_CONNECTING', id: 'metaMask' })
-          .pairingUri
-      ).toBeUndefined()
-    })
-
-    it('drops the pairing URI on the ecosystem view', () => {
+    it('keeps the pairing view while it closes on Back to the ecosystem view', () => {
       expect(
         walletMenuReducer(pairing, {
           type: 'SHOW_MULTI_ECOSYSTEM',
           id: 'walletConnect',
-        }).pairingUri
-      ).toBeUndefined()
+        })
+      ).toEqual({ ...pairing, view: 'multi-ecosystem' })
     })
 
-    it('keeps the pairing URI while the view closes on an error', () => {
+    it('keeps the pairing view while it closes on an error', () => {
       expect(
         walletMenuReducer(pairing, {
           type: 'HANDLE_ERROR',
@@ -213,9 +225,8 @@ describe('walletMenuReducer', () => {
           error: new Error('Proposal expired'),
         })
       ).toEqual({
+        ...pairing,
         view: 'wallet-list',
-        selectedWalletId: 'walletConnect',
-        pairingUri: 'wc:uri',
         error: { walletName: 'WalletConnect', message: 'Proposal expired' },
       })
     })
@@ -226,8 +237,16 @@ describe('walletMenuReducer', () => {
         walletMenuReducer(closed, {
           type: 'SHOW_CONNECTING',
           id: 'walletConnect',
+          pairing: true,
         })
-      ).toEqual({ view: 'connecting', selectedWalletId: 'walletConnect' })
+      ).toEqual(connecting)
+    })
+
+    it('shows the usual connecting view for another wallet after a pairing view', () => {
+      const closed = walletMenuReducer(pairing, { type: 'SHOW_WALLET_LIST' })
+      expect(
+        walletMenuReducer(closed, { type: 'SHOW_CONNECTING', id: 'metaMask' })
+      ).toEqual({ view: 'connecting', selectedWalletId: 'metaMask' })
     })
   })
 })

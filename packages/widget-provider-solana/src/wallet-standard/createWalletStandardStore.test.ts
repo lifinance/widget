@@ -242,3 +242,87 @@ describe('session restore', () => {
     await vi.waitFor(() => expect(store.getState().connected).toBe(true))
   })
 })
+
+describe('a slow session restore', () => {
+  /** A WalletConnect wallet whose restore the test settles by hand. */
+  const slowWallet = () => {
+    const fake = fakeWallet('WalletConnect', { pairing: true })
+    let settle!: {
+      resolve: (output: { accounts: WalletAccount[] }) => void
+      reject: (error: unknown) => void
+    }
+    fake.pairingConnect.mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          settle = { resolve, reject }
+        })
+    )
+    return { ...fake, settle: () => settle }
+  }
+
+  const connectPhantomDuringRestore = async () => {
+    saveSelection('WalletConnect', ADDRESS_A)
+    const store = newStore()
+    registerInRegistry(fakeWallet('Phantom', { addresses: [ADDRESS_B] }).wallet)
+    const walletConnect = slowWallet()
+    store.getState().registerWallet(walletConnect.wallet)
+    await store.getState().connect('Phantom')
+    return { store, settle: walletConnect.settle() }
+  }
+
+  const expectPhantom = (store: ReturnType<typeof newStore>) => {
+    expect(store.getState().selectedWalletName).toBe('Phantom')
+    expect(store.getState().selectedAccount).toBe(ADDRESS_B)
+    expect(store.getState().connected).toBe(true)
+  }
+
+  it('does not disconnect a wallet that the user connected in that time, when the restore fails', async () => {
+    const { store, settle } = await connectPhantomDuringRestore()
+
+    settle.reject(new Error('No WalletConnect session to restore.'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expectPhantom(store)
+  })
+
+  it('does not replace a wallet that the user connected in that time, when the restore succeeds', async () => {
+    const { store, settle } = await connectPhantomDuringRestore()
+
+    settle.resolve({ accounts: [account(ADDRESS_A)] })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expectPhantom(store)
+  })
+
+  it('reports no address for a connect that a newer connect replaced', async () => {
+    const store = newStore()
+    registerInRegistry(fakeWallet('Phantom', { addresses: [ADDRESS_B] }).wallet)
+    const walletConnect = slowWallet()
+    store.getState().registerWallet(walletConnect.wallet)
+
+    const replaced = store
+      .getState()
+      .connect('WalletConnect', { onDisplayUri: () => {} })
+    await store.getState().connect('Phantom')
+    walletConnect.settle().resolve({ accounts: [account(ADDRESS_A)] })
+
+    expect(await replaced).toBeNull()
+    expectPhantom(store)
+  })
+
+  it('still reports the error of a connect that a newer connect replaced', async () => {
+    const store = newStore()
+    registerInRegistry(fakeWallet('Phantom', { addresses: [ADDRESS_B] }).wallet)
+    const walletConnect = slowWallet()
+    store.getState().registerWallet(walletConnect.wallet)
+
+    const replaced = store
+      .getState()
+      .connect('WalletConnect', { onDisplayUri: () => {} })
+    await store.getState().connect('Phantom')
+    walletConnect.settle().reject(new Error('Proposal expired'))
+
+    await expect(replaced).rejects.toThrow('Proposal expired')
+    expectPhantom(store)
+  })
+})

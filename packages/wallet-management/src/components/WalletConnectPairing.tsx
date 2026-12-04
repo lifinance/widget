@@ -1,18 +1,19 @@
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded'
-import { Box, Button, Typography } from '@mui/material'
+import { Box, Button, Skeleton, Typography } from '@mui/material'
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getQrCodePath } from '../utils/getQrCodePath.js'
 
 interface WalletConnectPairingProps {
-  uri: string
+  /** Not set while the connector prepares the pairing: the view shows a placeholder. */
+  uri?: string
 }
 
 export const WalletConnectPairing = ({
   uri,
 }: WalletConnectPairingProps): JSX.Element => {
   const { t } = useTranslation()
-  const { path, size } = useMemo(() => getQrCodePath(uri), [uri])
+  const qrCode = useMemo(() => (uri ? getQrCodePath(uri) : undefined), [uri])
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -24,6 +25,9 @@ export const WalletConnectPairing = ({
   }, [copied])
 
   const handleCopy = async () => {
+    if (!uri) {
+      return
+    }
     try {
       await navigator.clipboard.writeText(uri)
       setCopied(true)
@@ -53,16 +57,26 @@ export const WalletConnectPairing = ({
           backgroundColor: '#fff',
         }}
       >
-        <svg
-          role="img"
-          aria-label={t('title.scanQrCode')}
-          viewBox={`0 0 ${size} ${size}`}
-          width="100%"
-          height="100%"
-          shapeRendering="crispEdges"
-        >
-          <path d={path} fill="#000" />
-        </svg>
+        {qrCode ? (
+          <svg
+            role="img"
+            aria-label={t('title.scanQrCode')}
+            viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
+            width="100%"
+            height="100%"
+            shapeRendering="crispEdges"
+          >
+            <path d={qrCode.path} fill="#000" />
+          </svg>
+        ) : (
+          <Skeleton
+            variant="rectangular"
+            width="100%"
+            height="100%"
+            // The box is white in every theme, so the theme color can be too light.
+            sx={{ bgcolor: 'rgba(0, 0, 0, 0.11)' }}
+          />
+        )}
       </Box>
       <Typography
         variant="body2"
@@ -80,6 +94,7 @@ export const WalletConnectPairing = ({
         variant="text"
         startIcon={<ContentCopyRounded />}
         onClick={handleCopy}
+        disabled={!uri}
         sx={{ mt: 2 }}
       >
         {copied ? t('button.linkCopied') : t('button.copyLink')}

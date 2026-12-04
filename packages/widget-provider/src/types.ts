@@ -8,6 +8,8 @@ export type WalletConnector = {
   uid?: string
   displayName?: string
   icon?: string
+  /** The connector has no modal of its own: `connect` reports a pairing URI through `onDisplayUri`. */
+  pairsByUri?: boolean
 }
 
 export interface Account {
