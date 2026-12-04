@@ -10,6 +10,7 @@ import { persist } from 'zustand/middleware'
 import {
   WalletConnectFeature,
   type WalletConnectFeatureMethods,
+  WalletConnectUnavailableError,
 } from '../walletconnect/createWalletConnectWallet.js'
 import type {
   SolanaWalletStandardState,
@@ -26,12 +27,17 @@ export const createWalletStandardStore = ({
 
   // Wallets that are not in the Wallet Standard registry, with a count for each registration.
   const customWallets = new Map<Wallet, number>()
-
-  // A connect can wait for a long time (a session restore, a QR code). Only
-  // the newest one may write its result, or it would overwrite a wallet that
-  // the user connected in that time.
-  let connectAttempt = 0
   const listWallets = () => getSolanaWallets(Array.from(customWallets.keys()))
+
+  // Wallets that ever came through `registerWallet`. A change of the registry
+  // must not disconnect one of them.
+  const knownCustomWallets = new WeakSet<Wallet>()
+
+  // A connect can wait for a long time (a session restore, a QR code), so
+  // connects can overlap. A newer connect that succeeded wins over an older one.
+  let connectAttempt = 0
+  let lastSuccessfulAttempt = 0
+  let pendingConnects = 0
 
   let onWalletEventUnsubscribe: (() => void) | null = null
   let onRegisterUnsubscribe: (() => void) | null = null
@@ -105,9 +111,10 @@ export const createWalletStandardStore = ({
       const { selectedWallet, selectedWalletName, disconnect } =
         store.getState()
 
-      // Only a wallet in use: a saved name can still wait for `registerWallet`.
+      // Only a registry wallet in use: a saved name can still wait for `registerWallet`.
       if (
         selectedWallet &&
+        !knownCustomWallets.has(selectedWallet) &&
         selectedWalletName &&
         !wallets.some((w) => w.name === selectedWalletName)
       ) {
@@ -157,19 +164,24 @@ export const createWalletStandardStore = ({
           )[WalletConnectFeature]?.connect
 
           const attempt = ++connectAttempt
+          pendingConnects += 1
           set({ connecting: true })
           try {
             const result = pairingConnect
               ? await pairingConnect({ silent, onDisplayUri, signal })
               : await walletConnect({ silent })
-            if (attempt !== connectAttempt) {
+            pendingConnects -= 1
+            if (attempt < lastSuccessfulAttempt) {
+              set({ connecting: pendingConnects > 0 })
               return null
             }
+            lastSuccessfulAttempt = attempt
             const accounts = mergeAccounts(
               wallet.wallet.accounts ?? [],
               result.accounts
             )
-            const targetAccount = preferredAccount ?? get().selectedAccount
+            const { selectedWallet: replacedWallet, selectedAccount } = get()
+            const targetAccount = preferredAccount ?? selectedAccount
             const targetExists = accounts.some(
               (a) => a.address === targetAccount
             )
@@ -182,23 +194,51 @@ export const createWalletStandardStore = ({
               selectedWallet: wallet.wallet,
               selectedWalletName: wallet.name,
               connected: true,
-              connecting: false,
+              connecting: pendingConnects > 0,
               accounts,
               selectedAccount: resolvedAccount,
             })
 
             subscribeToWalletEvents(api)
 
+            // A connector that pairs by URI keeps the current wallet until the
+            // new one is approved, so the store ends the replaced wallet.
+            if (replacedWallet && replacedWallet !== wallet.wallet) {
+              void (
+                replacedWallet.features['standard:disconnect'] as
+                  | StandardDisconnectFeature['standard:disconnect']
+                  | undefined
+              )
+                ?.disconnect()
+                .catch((error) => {
+                  console.warn(
+                    'Failed to disconnect the replaced wallet:',
+                    error
+                  )
+                })
+            }
+
             return resolvedAccount
           } catch (e) {
-            if (attempt === connectAttempt) {
+            pendingConnects -= 1
+            const { selectedWallet, selectedWalletName, selectedAccount } =
+              get()
+            if (selectedWallet && selectedWallet !== wallet.wallet) {
+              // Another wallet is connected: this failure is not about it.
+              set({ connecting: pendingConnects > 0 })
+            } else {
+              // WalletConnect did not load: the session can still be there.
+              const keepSaved =
+                silent &&
+                (e as { name?: unknown } | null)?.name ===
+                  WalletConnectUnavailableError
               set({
                 selectedWallet: null,
-                selectedWalletName: null,
+                selectedWalletName: keepSaved ? selectedWalletName : null,
                 connected: false,
-                connecting: false,
+                connecting: pendingConnects > 0,
                 accounts: [],
-                selectedAccount: null,
+                selectedAccount: keepSaved ? selectedAccount : null,
               })
             }
             if (!silent) {
@@ -260,6 +300,7 @@ export const createWalletStandardStore = ({
         },
 
         registerWallet: (wallet) => {
+          knownCustomWallets.add(wallet)
           customWallets.set(wallet, (customWallets.get(wallet) ?? 0) + 1)
           set({ wallets: listWallets() })
 

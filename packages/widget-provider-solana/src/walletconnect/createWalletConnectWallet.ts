@@ -22,9 +22,16 @@ import {
   base64ToBytes,
   bytesToBase58,
   bytesToBase64,
+  completeSignature,
 } from './transaction.js'
 
 export const WalletConnectFeature = 'lifi:walletConnect'
+
+/**
+ * The `name` of the error of a silent connect that could not load WalletConnect.
+ * It does not mean that the session is gone, so the caller can try again later.
+ */
+export const WalletConnectUnavailableError = 'WalletConnectUnavailableError'
 
 export interface WalletConnectConnectInput {
   silent?: boolean
@@ -47,6 +54,7 @@ export interface WalletConnectProvider {
   /** The session that requests use. At load, it is the first session in storage. */
   session?: WalletConnectSession
   client: {
+    on(event: string, listener: (...args: any[]) => void): void
     session: { getAll(): WalletConnectSession[] }
     disconnect(params: {
       topic: string
@@ -159,6 +167,7 @@ export const createWalletConnectWallet = (
 ): Wallet => {
   let providerPromise: Promise<WalletConnectProvider> | undefined
   let provider: WalletConnectProvider | undefined
+  let sessionTopic: string | undefined
   let sessionAccounts: SessionAccount[] = []
   let accounts: readonly WalletAccount[] = []
   let attempt: Attempt | undefined
@@ -169,6 +178,7 @@ export const createWalletConnectWallet = (
     session: WalletConnectSession | undefined,
     notify: boolean
   ) => {
+    sessionTopic = session?.topic
     sessionAccounts = getSessionAccounts(session)
     accounts = sessionAccounts.map(toWalletAccount)
     if (notify) {
@@ -190,6 +200,13 @@ export const createWalletConnectWallet = (
         })
         loaded.on('session_delete', () => setSession(undefined, true))
         loaded.on('session_update', () => setSession(loaded.session, true))
+        // The provider does not report an expiry: without this, an expired
+        // session would stay shown as connected until each request fails.
+        loaded.client.on('session_expire', ({ topic }: { topic: string }) => {
+          if (topic === sessionTopic) {
+            setSession(undefined, true)
+          }
+        })
         return loaded
       },
       (error) => {
@@ -263,7 +280,11 @@ export const createWalletConnectWallet = (
   }
 
   const restore = async (): Promise<StandardConnectOutput> => {
-    const loaded = await getProvider()
+    const loaded = await getProvider().catch((cause) => {
+      throw Object.assign(new Error('WalletConnect did not load.', { cause }), {
+        name: WalletConnectUnavailableError,
+      })
+    })
     if (loaded.client.session.getAll().length > 1) {
       // It is not known which session the user means, so none is restored.
       await endAllSessions(loaded)
@@ -327,6 +348,10 @@ export const createWalletConnectWallet = (
 
     try {
       const loaded = await Promise.race([getProvider(), cancellation])
+      // A restore can finish while this connect waits for the provider.
+      if (accounts.length) {
+        return { accounts }
+      }
       // An explicit connect always pairs anew: a stored session can be one that
       // the user disconnected while the relay did not answer. Not while a
       // proposal is pending: to end a session also expires each pairing.
@@ -436,7 +461,13 @@ export const createWalletConnectWallet = (
       // A custody wallet can change the transaction before it signs (durable
       // nonce), so its transaction wins over a signature for the bytes we sent.
       if (result?.transaction) {
-        outputs.push({ signedTransaction: base64ToBytes(result.transaction) })
+        outputs.push({
+          signedTransaction: completeSignature(
+            base64ToBytes(result.transaction),
+            address,
+            result.signature ? base58ToBytes(result.signature) : undefined
+          ),
+        })
       } else if (result?.signature) {
         outputs.push({
           signedTransaction: addSignature(

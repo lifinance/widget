@@ -18,6 +18,7 @@ export const WalletConnectPairing = ({
 }: WalletConnectPairingProps): JSX.Element => {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
 
   useEffect(() => {
     if (!copied) {
@@ -36,6 +37,8 @@ export const WalletConnectPairing = ({
       setCopied(true)
     } catch (error) {
       console.error('Failed to copy the WalletConnect link:', error)
+      // For example an iframe without clipboard access: show the link to select.
+      setCopyFailed(true)
     }
   }
 
@@ -99,6 +102,29 @@ export const WalletConnectPairing = ({
       >
         {copied ? t('button.linkCopied') : t('button.copyLink')}
       </Button>
+      {copyFailed && uri ? (
+        <Box
+          component="input"
+          readOnly
+          value={uri}
+          aria-label={t('button.copyLink')}
+          onFocus={(event: React.FocusEvent<HTMLInputElement>) =>
+            event.currentTarget.select()
+          }
+          sx={{
+            mt: 2,
+            width: '100%',
+            padding: 1,
+            font: 'inherit',
+            fontSize: '12px',
+            color: 'text.primary',
+            backgroundColor: 'transparent',
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 1,
+          }}
+        />
+      ) : null}
     </Box>
   )
 }

@@ -29,7 +29,12 @@ import {
   newSigner,
   type TestSigner,
 } from './transaction.fixtures.js'
-import { base58ToBytes, bytesToBase58, bytesToBase64 } from './transaction.js'
+import {
+  addSignature,
+  base58ToBytes,
+  bytesToBase58,
+  bytesToBase64,
+} from './transaction.js'
 
 const config: ResolvedSolanaWalletConnectConfig = {
   projectId: 'project-id',
@@ -91,6 +96,12 @@ const createFakeProvider = (...storedSessions: WalletConnectSession[]) => {
   const provider = {
     session: sessions[0] as WalletConnectSession | undefined,
     client: {
+      on: (event: string, listener: Listener) => {
+        listeners.set(
+          `client:${event}`,
+          (listeners.get(`client:${event}`) ?? new Set()).add(listener)
+        )
+      },
       session: { getAll: () => [...sessions] },
       disconnect: vi.fn(async ({ topic }: { topic: string }) => {
         remove(topic)
@@ -242,6 +253,20 @@ describe('silent connect', () => {
     expect(provider.connect).not.toHaveBeenCalled()
   })
 
+  it('tells a restore that could not load WalletConnect apart from a restore that found no session', async () => {
+    const loadProvider = vi
+      .fn<() => Promise<WalletConnectProvider>>()
+      .mockRejectedValue(new Error('Chunk failed to load.'))
+    const wallet = createWalletConnectWallet(config, loadProvider)
+
+    await expect(
+      features(wallet)['lifi:walletConnect'].connect({ silent: true })
+    ).rejects.toMatchObject({
+      name: 'WalletConnectUnavailableError',
+      cause: new Error('Chunk failed to load.'),
+    })
+  })
+
   it('goes through standard:connect too', async () => {
     const { wallet } = setup(solanaSession([ADDRESS_A]))
 
@@ -293,6 +318,41 @@ describe('connect', () => {
 
     expect(accounts.map((account) => account.address)).toEqual([ADDRESS_A])
     expect(provider.connect).toHaveBeenCalledOnce()
+  })
+
+  it('uses the session that a restore found while the explicit connect waited for the provider', async () => {
+    const fake = createFakeProvider(solanaSession([ADDRESS_A]))
+    let load!: (provider: WalletConnectProvider) => void
+    const loadProvider = vi.fn(
+      () =>
+        new Promise<WalletConnectProvider>((resolve) => {
+          load = resolve
+        })
+    )
+    const wallet = createWalletConnectWallet(config, loadProvider)
+    const { connect } = features(wallet)['lifi:walletConnect']
+    const onDisplayUri = vi.fn()
+
+    const restored = connect({ silent: true })
+    const explicit = connect({ onDisplayUri })
+    load(fake.provider)
+
+    expect((await restored).accounts[0].address).toBe(ADDRESS_A)
+    expect((await explicit).accounts[0].address).toBe(ADDRESS_A)
+    expect(fake.provider.connect).not.toHaveBeenCalled()
+    expect(fake.provider.disconnect).not.toHaveBeenCalled()
+    expect(onDisplayUri).not.toHaveBeenCalled()
+  })
+
+  it('passes the error on when WalletConnect does not load for an explicit connect', async () => {
+    const loadProvider = vi
+      .fn<() => Promise<WalletConnectProvider>>()
+      .mockRejectedValue(new Error('Chunk failed to load.'))
+    const wallet = createWalletConnectWallet(config, loadProvider)
+
+    await expect(
+      features(wallet)['lifi:walletConnect'].connect({ onDisplayUri: () => {} })
+    ).rejects.toThrow('Chunk failed to load.')
   })
 
   it('pairs anew when a session is in storage, and ends that session first', async () => {
@@ -383,9 +443,9 @@ describe('connect', () => {
     const wallet = createWalletConnectWallet(config, loadProvider)
     const connect = features(wallet)['lifi:walletConnect'].connect
 
-    await expect(connect({ silent: true })).rejects.toThrow(
-      'Chunk failed to load.'
-    )
+    await expect(connect({ silent: true })).rejects.toMatchObject({
+      name: 'WalletConnectUnavailableError',
+    })
     const { accounts } = await connect({ silent: true })
 
     expect(accounts).toHaveLength(1)
@@ -581,6 +641,21 @@ describe('session events', () => {
     })
   })
 
+  it('clears the accounts when the session expires', async () => {
+    const { wallet, emit } = await connected(
+      solanaSession([ADDRESS_A], { topic: 'live' })
+    )
+    const onChange = vi.fn()
+    features(wallet)['standard:events'].on('change', onChange)
+
+    emit('client:session_expire', { topic: 'other' })
+    expect(wallet.accounts).toHaveLength(1)
+
+    emit('client:session_expire', { topic: 'live' })
+    expect(wallet.accounts).toEqual([])
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ accounts: [] })
+  })
+
   it('stops reporting to a listener that unsubscribed', async () => {
     const { wallet, emit } = await connected(solanaSession([ADDRESS_A]))
     const onChange = vi.fn()
@@ -673,6 +748,27 @@ describe('solana:signTransaction', () => {
       await connectedSigner()
     const { bytes } = buildTransaction(0, signer.address)
     const changed = buildTransaction(0, signer.address, undefined, [9, 9])
+    const signature = await sign(signer, changed.transaction.messageBytes)
+    const signedChanged = addSignature(
+      changed.bytes,
+      signer.address,
+      base58ToBytes(signature)
+    )
+    provider.request.mockResolvedValueOnce({
+      signature,
+      transaction: bytesToBase64(signedChanged),
+    })
+
+    const [output] = await signTransaction({ account, transaction: bytes })
+
+    expect(output.signedTransaction).toEqual(signedChanged)
+  })
+
+  it('adds the signature to a returned transaction that does not have it', async () => {
+    const { provider, signer, account, signTransaction } =
+      await connectedSigner()
+    const { bytes } = buildTransaction(0, signer.address)
+    const changed = buildTransaction(0, signer.address, undefined, [9, 9])
     provider.request.mockResolvedValueOnce({
       signature: await sign(signer, changed.transaction.messageBytes),
       transaction: bytesToBase64(changed.bytes),
@@ -680,7 +776,15 @@ describe('solana:signTransaction', () => {
 
     const [output] = await signTransaction({ account, transaction: bytes })
 
-    expect(output.signedTransaction).toEqual(changed.bytes)
+    const signed = getTransactionDecoder().decode(output.signedTransaction)
+    expect(signed.messageBytes).toEqual(changed.transaction.messageBytes)
+    expect(
+      await verifySignature(
+        signer.keyPair.publicKey,
+        signed.signatures[signer.address]!,
+        signed.messageBytes
+      )
+    ).toBe(true)
   })
 
   it('sends the request on the old chain id when the wallet approved only that one', async () => {

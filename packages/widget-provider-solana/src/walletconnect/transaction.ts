@@ -43,3 +43,21 @@ export const addSignature = (
     })
   )
 }
+
+/**
+ * For a transaction that the wallet returned. It can come with the signature
+ * in place, or without it and with the signature apart.
+ */
+export const completeSignature = (
+  transaction: Uint8Array,
+  address: string,
+  signature: Uint8Array | undefined
+): Uint8Array => {
+  if (!signature) {
+    return transaction
+  }
+  const { signatures } = getTransactionDecoder().decode(transaction)
+  return address in signatures && signatures[address as Address] === null
+    ? addSignature(transaction, address, signature)
+    : transaction
+}

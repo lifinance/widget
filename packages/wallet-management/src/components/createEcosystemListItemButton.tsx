@@ -49,7 +49,9 @@ export const createEcosystemListItemButton = ({
       const controller = new AbortController()
       try {
         onConnecting?.(() => controller.abort())
-        if (isConnected) {
+        // A connector that pairs by URI keeps the current wallet until the new
+        // one is approved. A user who only looks at the QR code loses nothing.
+        if (isConnected && !connector.pairsByUri) {
           await disconnect()
         }
         let didConnect = false

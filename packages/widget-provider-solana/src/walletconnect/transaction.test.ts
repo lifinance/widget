@@ -7,6 +7,7 @@ import {
   base64ToBytes,
   bytesToBase58,
   bytesToBase64,
+  completeSignature,
 } from './transaction.js'
 
 describe('addSignature', () => {
@@ -77,6 +78,54 @@ describe('addSignature', () => {
     expect(() =>
       addSignature(bytes, signer.address, new Uint8Array(63))
     ).toThrow('The wallet returned an invalid signature.')
+  })
+})
+
+describe('completeSignature', () => {
+  it('fills the signer slot of a transaction that the wallet returned without the signature', async () => {
+    const signer = await newSigner()
+    const { transaction, bytes } = buildTransaction(0, signer.address)
+    const signature = await signBytes(
+      signer.keyPair.privateKey,
+      transaction.messageBytes
+    )
+
+    const signed = getTransactionDecoder().decode(
+      completeSignature(bytes, signer.address, signature)
+    )
+
+    expect(signed.signatures[signer.address]).toEqual(signature)
+  })
+
+  it('keeps a signature that the transaction already has', async () => {
+    const signer = await newSigner()
+    const { transaction, bytes } = buildTransaction(0, signer.address)
+    const signature = await signBytes(
+      signer.keyPair.privateKey,
+      transaction.messageBytes
+    )
+    const signedBytes = addSignature(bytes, signer.address, signature)
+
+    expect(
+      completeSignature(signedBytes, signer.address, new Uint8Array(64))
+    ).toEqual(signedBytes)
+  })
+
+  it('returns the transaction as it is when there is no signature to add', async () => {
+    const signer = await newSigner()
+    const { bytes } = buildTransaction(0, signer.address)
+
+    expect(completeSignature(bytes, signer.address, undefined)).toEqual(bytes)
+  })
+
+  it('returns the transaction as it is when the account is not one of its signers', async () => {
+    const signer = await newSigner()
+    const stranger = await newSigner()
+    const { bytes } = buildTransaction(0, signer.address)
+
+    expect(
+      completeSignature(bytes, stranger.address, new Uint8Array(64))
+    ).toEqual(bytes)
   })
 })
 

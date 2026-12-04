@@ -326,3 +326,137 @@ describe('a slow session restore', () => {
     expectPhantom(store)
   })
 })
+
+describe('connects that overlap', () => {
+  /** A wallet whose connect the test settles by hand. */
+  const deferredWallet = (
+    name: string,
+    options?: Parameters<typeof fakeWallet>[1]
+  ) => {
+    const fake = fakeWallet(name, options)
+    let settle!: {
+      resolve: (output: { accounts: WalletAccount[] }) => void
+      reject: (error: unknown) => void
+    }
+    const pendingConnect = () =>
+      new Promise<{ accounts: WalletAccount[] }>((resolve, reject) => {
+        settle = { resolve, reject }
+      })
+    fake.standardConnect.mockImplementationOnce(pendingConnect)
+    fake.pairingConnect.mockImplementationOnce(pendingConnect)
+    return { ...fake, settle: () => settle }
+  }
+
+  it('connects an older attempt that the wallet approves after a newer attempt failed', async () => {
+    const store = newStore()
+    const phantom = deferredWallet('Phantom', { addresses: [ADDRESS_B] })
+    registerInRegistry(phantom.wallet)
+    const walletConnect = deferredWallet('WalletConnect', { pairing: true })
+    store.getState().registerWallet(walletConnect.wallet)
+
+    const older = store.getState().connect('Phantom')
+    const newer = store
+      .getState()
+      .connect('WalletConnect', { onDisplayUri: () => {} })
+    walletConnect.settle().reject(new DOMException('Cancelled.', 'AbortError'))
+    await expect(newer).rejects.toMatchObject({ name: 'AbortError' })
+    phantom.settle().resolve({ accounts: [account(ADDRESS_B)] })
+
+    expect(await older).toBe(ADDRESS_B)
+    expect(store.getState().selectedWalletName).toBe('Phantom')
+    expect(store.getState().connected).toBe(true)
+  })
+
+  it('does not disconnect a wallet that connected while a newer attempt waited, when that attempt fails', async () => {
+    const store = newStore()
+    const phantom = deferredWallet('Phantom', { addresses: [ADDRESS_B] })
+    registerInRegistry(phantom.wallet)
+    const walletConnect = deferredWallet('WalletConnect', { pairing: true })
+    store.getState().registerWallet(walletConnect.wallet)
+
+    const older = store.getState().connect('Phantom')
+    const newer = store
+      .getState()
+      .connect('WalletConnect', { onDisplayUri: () => {} })
+    phantom.settle().resolve({ accounts: [account(ADDRESS_B)] })
+    await older
+    walletConnect.settle().reject(new Error('Proposal expired'))
+    await expect(newer).rejects.toThrow('Proposal expired')
+
+    expect(store.getState().selectedWalletName).toBe('Phantom')
+    expect(store.getState().connected).toBe(true)
+  })
+
+  it('disconnects the wallet that a new connect replaces', async () => {
+    const store = newStore()
+    const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })
+    registerInRegistry(phantom.wallet)
+    const walletConnect = fakeWallet('WalletConnect', { pairing: true })
+    store.getState().registerWallet(walletConnect.wallet)
+    await store.getState().connect('Phantom')
+
+    await store.getState().connect('WalletConnect', { onDisplayUri: () => {} })
+
+    expect(phantom.disconnect).toHaveBeenCalledOnce()
+    expect(walletConnect.disconnect).not.toHaveBeenCalled()
+    expect(store.getState().selectedWalletName).toBe('WalletConnect')
+    expect(store.getState().connected).toBe(true)
+  })
+
+  it('does not disconnect a wallet that connects again', async () => {
+    const store = newStore()
+    const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })
+    registerInRegistry(phantom.wallet)
+    await store.getState().connect('Phantom')
+
+    await store.getState().connect('Phantom', { silent: true })
+
+    expect(phantom.disconnect).not.toHaveBeenCalled()
+  })
+})
+
+describe('a restore that could not load WalletConnect', () => {
+  it('keeps the saved wallet, so the next page load can restore the session', async () => {
+    saveSelection('WalletConnect', ADDRESS_A)
+    const store = newStore()
+    const { wallet, pairingConnect } = fakeWallet('WalletConnect', {
+      pairing: true,
+    })
+    pairingConnect.mockRejectedValueOnce(
+      Object.assign(new Error('WalletConnect did not load.'), {
+        name: 'WalletConnectUnavailableError',
+      })
+    )
+
+    store.getState().registerWallet(wallet)
+    await vi.waitFor(() => expect(store.getState().connecting).toBe(false))
+
+    expect(store.getState().connected).toBe(false)
+    expect(store.getState().selectedWalletName).toBe('WalletConnect')
+    expect(store.getState().selectedAccount).toBe(ADDRESS_A)
+    expect(
+      JSON.parse(localStorage.getItem(`test-${prefix}-solana-wallets`)!).state
+    ).toEqual({
+      selectedWalletName: 'WalletConnect',
+      selectedAccount: ADDRESS_A,
+    })
+  })
+})
+
+describe('a wallet whose registration was removed', () => {
+  it('stays connected when the registry changes', async () => {
+    const store = newStore()
+    const { wallet, disconnect } = fakeWallet('WalletConnect', {
+      pairing: true,
+    })
+    const unregister = store.getState().registerWallet(wallet)
+    await store.getState().connect('WalletConnect', { onDisplayUri: () => {} })
+
+    unregister()
+    registerInRegistry(fakeWallet('Phantom').wallet)()
+
+    expect(disconnect).not.toHaveBeenCalled()
+    expect(store.getState().connected).toBe(true)
+    expect(store.getState().selectedWalletName).toBe('WalletConnect')
+  })
+})
