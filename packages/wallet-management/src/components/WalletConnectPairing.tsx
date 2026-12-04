@@ -1,8 +1,12 @@
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded'
 import { Box, Button, Skeleton, Typography } from '@mui/material'
-import { type JSX, useEffect, useMemo, useState } from 'react'
+import { type JSX, lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getQrCodePath } from '../utils/getQrCodePath.js'
+
+// The QR encoder loads with this view, not with the wallet menu.
+const QrCode = lazy(() =>
+  import('./QrCode.js').then((module) => ({ default: module.QrCode }))
+)
 
 interface WalletConnectPairingProps {
   /** Not set while the connector prepares the pairing: the view shows a placeholder. */
@@ -13,7 +17,6 @@ export const WalletConnectPairing = ({
   uri,
 }: WalletConnectPairingProps): JSX.Element => {
   const { t } = useTranslation()
-  const qrCode = useMemo(() => (uri ? getQrCodePath(uri) : undefined), [uri])
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -36,6 +39,16 @@ export const WalletConnectPairing = ({
     }
   }
 
+  const placeholder = (
+    <Skeleton
+      variant="rectangular"
+      width="100%"
+      height="100%"
+      // The box is white in every theme, so the theme color can be too light.
+      sx={{ bgcolor: 'rgba(0, 0, 0, 0.11)' }}
+    />
+  )
+
   return (
     <Box
       sx={{
@@ -57,25 +70,12 @@ export const WalletConnectPairing = ({
           backgroundColor: '#fff',
         }}
       >
-        {qrCode ? (
-          <svg
-            role="img"
-            aria-label={t('title.scanQrCode')}
-            viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
-            width="100%"
-            height="100%"
-            shapeRendering="crispEdges"
-          >
-            <path d={qrCode.path} fill="#000" />
-          </svg>
+        {uri ? (
+          <Suspense fallback={placeholder}>
+            <QrCode value={uri} label={t('title.scanQrCode')} />
+          </Suspense>
         ) : (
-          <Skeleton
-            variant="rectangular"
-            width="100%"
-            height="100%"
-            // The box is white in every theme, so the theme color can be too light.
-            sx={{ bgcolor: 'rgba(0, 0, 0, 0.11)' }}
-          />
+          placeholder
         )}
       </Box>
       <Typography
