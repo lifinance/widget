@@ -2203,6 +2203,9 @@ importers:
       '@lifi/widget-provider':
         specifier: workspace:*
         version: link:../widget-provider
+      '@solana/kit':
+        specifier: ^8.6.0
+        version: 8.6.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@7.0.2)(utf-8-validate@6.0.6)
       '@wallet-standard/app':
         specifier: ^1.1.1
         version: 1.1.1
@@ -2222,6 +2225,9 @@ importers:
       cpy-cli:
         specifier: ^7.0.0
         version: 7.0.0
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6)
       madge:
         specifier: ^8.0.0
         version: 8.0.0(supports-color@10.2.2)(typescript@7.0.2)
@@ -2231,6 +2237,9 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(happy-dom@21.0.4(bufferutil@4.2.0)(utf-8-validate@6.0.6))(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/widget-provider-stellar:
     dependencies:
