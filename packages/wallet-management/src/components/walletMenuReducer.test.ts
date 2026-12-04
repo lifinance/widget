@@ -180,10 +180,11 @@ describe('walletMenuReducer', () => {
       }
     )
 
-    it('drops the pairing URI when the user goes back to the list', () => {
+    it('keeps the pairing URI while the view closes on Back, so the QR code does not change during the animation', () => {
       expect(walletMenuReducer(pairing, { type: 'SHOW_WALLET_LIST' })).toEqual({
         view: 'wallet-list',
         selectedWalletId: 'walletConnect',
+        pairingUri: 'wc:uri',
       })
     })
 
@@ -203,7 +204,7 @@ describe('walletMenuReducer', () => {
       ).toBeUndefined()
     })
 
-    it('drops the pairing URI when the connection fails', () => {
+    it('keeps the pairing URI while the view closes on an error', () => {
       expect(
         walletMenuReducer(pairing, {
           type: 'HANDLE_ERROR',
@@ -214,8 +215,19 @@ describe('walletMenuReducer', () => {
       ).toEqual({
         view: 'wallet-list',
         selectedWalletId: 'walletConnect',
+        pairingUri: 'wc:uri',
         error: { walletName: 'WalletConnect', message: 'Proposal expired' },
       })
+    })
+
+    it('does not show the pairing URI of an earlier attempt on a new one', () => {
+      const closed = walletMenuReducer(pairing, { type: 'SHOW_WALLET_LIST' })
+      expect(
+        walletMenuReducer(closed, {
+          type: 'SHOW_CONNECTING',
+          id: 'walletConnect',
+        })
+      ).toEqual({ view: 'connecting', selectedWalletId: 'walletConnect' })
     })
   })
 })

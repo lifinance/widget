@@ -9,7 +9,10 @@ export interface WalletMenuState {
   view: 'wallet-list' | 'multi-ecosystem' | 'connecting'
   selectedWalletId?: string
   error?: WalletMenuError
-  /** Pairing URI of the wallet that is connecting, to show as a QR code. */
+  /**
+   * Pairing URI of the wallet that is connecting, to show as a QR code. It stays
+   * when the view closes, so that the QR code does not change during the animation.
+   */
   pairingUri?: string
 }
 
@@ -31,10 +34,8 @@ export function walletMenuReducer(
   action: WalletMenuAction
 ): WalletMenuState {
   switch (action.type) {
-    case 'SHOW_WALLET_LIST': {
-      const { pairingUri: _pairingUri, ...rest } = state
-      return { ...rest, view: 'wallet-list' }
-    }
+    case 'SHOW_WALLET_LIST':
+      return { ...state, view: 'wallet-list' }
     case 'SHOW_MULTI_ECOSYSTEM':
       return { view: 'multi-ecosystem', selectedWalletId: action.id }
     case 'SHOW_CONNECTING':
@@ -60,6 +61,7 @@ export function walletMenuReducer(
       return {
         view: 'wallet-list',
         selectedWalletId: action.id,
+        ...(state.pairingUri && { pairingUri: state.pairingUri }),
         error: {
           walletName: action.walletName,
           message: getConnectErrorMessage(action.error),
