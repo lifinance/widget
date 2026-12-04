@@ -81,7 +81,8 @@
       "bs58",
       "@lifi/sdk",
       "@lifi/widget-provider",
-      "@walletconnect/universal-provider"
+      "@walletconnect/universal-provider",
+      "@walletconnect/keyvaluestorage"
     ],
     "limit": "39 kB"
   },

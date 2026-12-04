@@ -46,6 +46,7 @@
     "@wallet-standard/app": "^1.1.1",
     "@wallet-standard/base": "^1.1.1",
     "@wallet-standard/features": "^1.1.1",
+    "@walletconnect/keyvaluestorage": "^1.1.1",
     "@walletconnect/universal-provider": "^2.26.1",
     "zustand": "^5.1.0"
   },

@@ -165,22 +165,33 @@ export const createWalletStandardStore = ({
 
           const attempt = ++connectAttempt
           pendingConnects += 1
+          let pending = true
+          const settle = () => {
+            if (pending) {
+              pending = false
+              pendingConnects -= 1
+            }
+          }
           set({ connecting: true })
           try {
             const result = pairingConnect
               ? await pairingConnect({ silent, onDisplayUri, signal })
               : await walletConnect({ silent })
-            pendingConnects -= 1
+            settle()
             if (attempt < lastSuccessfulAttempt) {
               set({ connecting: pendingConnects > 0 })
               return null
             }
-            lastSuccessfulAttempt = attempt
+            const { selectedWallet: replacedWallet, selectedAccount } = get()
+            // A silent connect of the current wallet only refreshes its
+            // accounts. It must not win over a pairing that still waits.
+            if (!(silent && replacedWallet === wallet.wallet)) {
+              lastSuccessfulAttempt = attempt
+            }
             const accounts = mergeAccounts(
               wallet.wallet.accounts ?? [],
               result.accounts
             )
-            const { selectedWallet: replacedWallet, selectedAccount } = get()
             const targetAccount = preferredAccount ?? selectedAccount
             const targetExists = accounts.some(
               (a) => a.address === targetAccount
@@ -204,12 +215,15 @@ export const createWalletStandardStore = ({
             // A connector that pairs by URI keeps the current wallet until the
             // new one is approved, so the store ends the replaced wallet.
             if (replacedWallet && replacedWallet !== wallet.wallet) {
-              void (
+              const replacedDisconnect = (
                 replacedWallet.features['standard:disconnect'] as
                   | StandardDisconnectFeature['standard:disconnect']
                   | undefined
-              )
-                ?.disconnect()
+              )?.disconnect
+              // In a promise chain: a wallet that throws here, or that returns
+              // no promise, must not undo the new connection.
+              void Promise.resolve()
+                .then(() => replacedDisconnect?.())
                 .catch((error) => {
                   console.warn(
                     'Failed to disconnect the replaced wallet:',
@@ -220,11 +234,15 @@ export const createWalletStandardStore = ({
 
             return resolvedAccount
           } catch (e) {
-            pendingConnects -= 1
+            settle()
             const { selectedWallet, selectedWalletName, selectedAccount } =
               get()
-            if (selectedWallet && selectedWallet !== wallet.wallet) {
-              // Another wallet is connected: this failure is not about it.
+            if (
+              (selectedWallet && selectedWallet !== wallet.wallet) ||
+              attempt < lastSuccessfulAttempt
+            ) {
+              // Another wallet, or a newer request of this wallet, is
+              // connected: this failure is not about that connection.
               set({ connecting: pendingConnects > 0 })
             } else {
               // WalletConnect did not load: the session can still be there.

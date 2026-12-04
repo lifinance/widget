@@ -403,6 +403,79 @@ describe('connects that overlap', () => {
     expect(store.getState().connected).toBe(true)
   })
 
+  it('connects a pairing that the wallet approves after the current wallet refreshed its accounts', async () => {
+    const store = newStore()
+    const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })
+    registerInRegistry(phantom.wallet)
+    const walletConnect = deferredWallet('WalletConnect', { pairing: true })
+    store.getState().registerWallet(walletConnect.wallet)
+    await store.getState().connect('Phantom')
+
+    const pairing = store
+      .getState()
+      .connect('WalletConnect', { onDisplayUri: () => {} })
+    // What the store does when Phantom reports an account change.
+    await store.getState().connect('Phantom', { silent: true })
+    walletConnect.settle().resolve({ accounts: [account(ADDRESS_A)] })
+
+    expect(await pairing).toBe(ADDRESS_A)
+    expect(store.getState().selectedWalletName).toBe('WalletConnect')
+  })
+
+  it('keeps a wallet connected when an older request of the same wallet fails later', async () => {
+    const store = newStore()
+    const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })
+    let rejectFirst!: (error: unknown) => void
+    phantom.standardConnect.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectFirst = reject
+        })
+    )
+    registerInRegistry(phantom.wallet)
+
+    const first = store.getState().connect('Phantom')
+    await store.getState().connect('Phantom')
+    rejectFirst(new Error('User rejected the request.'))
+    await expect(first).rejects.toThrow('User rejected the request.')
+
+    expect(store.getState().selectedWalletName).toBe('Phantom')
+    expect(store.getState().connected).toBe(true)
+  })
+
+  it.each([
+    [
+      'throws',
+      () => {
+        throw new Error('The wallet is gone.')
+      },
+    ],
+    ['returns nothing', () => undefined],
+  ])(
+    'keeps the new connection when the disconnect of the replaced wallet %s',
+    async (_label, disconnect) => {
+      const store = newStore()
+      const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })
+      phantom.disconnect.mockImplementation(disconnect as never)
+      registerInRegistry(phantom.wallet)
+      const walletConnect = fakeWallet('WalletConnect', { pairing: true })
+      store.getState().registerWallet(walletConnect.wallet)
+      await store.getState().connect('Phantom')
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      const address = await store
+        .getState()
+        .connect('WalletConnect', { onDisplayUri: () => {} })
+      await new Promise((resolve) => setTimeout(resolve, 0))
+
+      expect(address).toBe(ADDRESS_A)
+      expect(store.getState().selectedWalletName).toBe('WalletConnect')
+      expect(store.getState().connected).toBe(true)
+      expect(store.getState().connecting).toBe(false)
+      warn.mockRestore()
+    }
+  )
+
   it('does not disconnect a wallet that connects again', async () => {
     const store = newStore()
     const phantom = fakeWallet('Phantom', { addresses: [ADDRESS_B] })

@@ -8,6 +8,7 @@ import type {
 } from '@wallet-standard/features'
 import type { ResolvedSolanaWalletConnectConfig } from './config.js'
 import { walletConnectIcon } from './icon.js'
+import { prefixStorage } from './prefixStorage.js'
 import {
   getSessionAccounts,
   hasSessionMethod,
@@ -115,20 +116,23 @@ type WalletConnectWalletFeatures = StandardConnectFeature &
     }
   }
 
-// The only static reference to the WalletConnect packages: they load on the first connect.
+// The only references to the WalletConnect packages: they load on the first connect.
 const loadUniversalProvider: LoadWalletConnectProvider = async ({
   projectId,
   metadata,
   relayUrl,
   customStoragePrefix,
 }) => {
-  const { UniversalProvider } =
-    await import('@walletconnect/universal-provider')
+  const [{ UniversalProvider }, { KeyValueStorage }] = await Promise.all([
+    import('@walletconnect/universal-provider'),
+    import('@walletconnect/keyvaluestorage'),
+  ])
   return UniversalProvider.init({
     projectId,
     metadata,
     relayUrl,
     customStoragePrefix,
+    storage: prefixStorage(new KeyValueStorage(), `${customStoragePrefix}:`),
   })
 }
 
@@ -307,7 +311,10 @@ export const createWalletConnectWallet = (
     onDisplayUri,
     signal,
   }: WalletConnectConnectInput = {}): Promise<StandardConnectOutput> => {
-    signal?.throwIfAborted()
+    // Not `throwIfAborted()`: Safari before 15.4 does not have it.
+    if (signal?.aborted) {
+      throw signal.reason ?? abortError()
+    }
     if (silent) {
       return restore()
     }

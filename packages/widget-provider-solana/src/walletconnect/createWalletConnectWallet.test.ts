@@ -465,6 +465,20 @@ describe('cancel', () => {
     expect(loadProvider).not.toHaveBeenCalled()
   })
 
+  it('rejects an aborted signal in a browser without AbortSignal.throwIfAborted', async () => {
+    const { connect, loadProvider } = setup()
+    const signal = {
+      aborted: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as AbortSignal
+
+    await expect(
+      connect({ onDisplayUri: () => {}, signal })
+    ).rejects.toMatchObject({ name: 'AbortError' })
+    expect(loadProvider).not.toHaveBeenCalled()
+  })
+
   it('rejects when the signal aborts, and drops a session that the wallet approves later', async () => {
     const { connect, provider, approve, wallet } = setup()
     const controller = new AbortController()
