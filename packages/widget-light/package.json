@@ -22,8 +22,7 @@
     "build:version": "node ../../scripts/version.js",
     "clean": "rm -rf dist",
     "check:types": "tsc --noEmit",
-    "check:circular-deps": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx')",
-    "check:circular-deps-graph": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx') --image graph.svg",
+    "check:circular-deps-graph": "bash ../../scripts/circular-deps-graph.sh",
     "test": "vitest run --passWithNoTests",
     "test:affected": "vitest run --since-last-run --passWithNoTests"
   },
@@ -56,7 +55,6 @@
   ],
   "devDependencies": {
     "cpy-cli": "^7.0.0",
-    "madge": "^8.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

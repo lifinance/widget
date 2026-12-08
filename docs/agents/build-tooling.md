@@ -13,3 +13,9 @@
 - Library packages use `tsdown` with `unbundle: true` mode. The widget package needs `neverBundle: [/\.json$/]` for i18n JSON files.
 - **Oxfmt sorts imports** — running `pnpm check:write` may reorder import statements. This is expected. Oxfmt does not sort `export ... from` statements. Put an empty line after a side-effect import (for example `import './globals.css'`); otherwise Oxfmt can move other imports across it.
 - **pnpm settings live in `pnpm-workspace.yaml` only** — pnpm 11 and later silently ignore `package.json#pnpm` and most non-auth `.npmrc` keys. Verify any setting with `pnpm config get <kebab-name>` (returns `undefined` if pnpm isn't reading it). npm publish provenance is set via `NPM_CONFIG_PROVENANCE=true` env in `.github/workflows/publish.yaml`, not pnpm config.
+
+## Dependency checks
+
+CI and pre-commit run `pnpm check:circular-deps` and `pnpm fallow:deps` from the workspace root. Use `pnpm fallow:all` for the full dead-code report. To preview optional fixes, run `pnpm exec fallow fix --dry-run`; fixes can also affect exports.
+
+To render a package's import cycles, run `pnpm --filter @lifi/widget check:circular-deps-graph`. This writes `graph.svg` in that package and requires `jq` and Graphviz (`dot`).
