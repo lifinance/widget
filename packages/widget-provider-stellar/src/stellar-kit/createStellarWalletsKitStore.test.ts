@@ -1,3 +1,4 @@
+import { ChainId } from '@lifi/sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const listeners: Record<string, (event: unknown) => void> = {}
@@ -83,10 +84,7 @@ const kitModules: never[] = []
 
 vi.mock('./createStellarWalletsKit.js', () => ({
   ENABLED_WALLET_IDS: ['varial', 'xbull'],
-  initStellarWalletsKit: () => ({
-    networkPassphrase: 'Test SDF Network ; September 2015',
-    modules: kitModules,
-  }),
+  initStellarWalletsKit: () => ({ modules: kitModules }),
 }))
 
 vi.mock('./metaMaskStellarModule.js', () => ({
@@ -280,7 +278,7 @@ describe('createStellarWalletsKitStore', () => {
 
   it('never reports connected when the wallet is on another network', async () => {
     const store = createStellarWalletsKitStore()
-    walletNetwork = 'Public Global Stellar Network ; September 2015'
+    walletNetwork = 'Test SDF Future Network ; October 2022'
     const seen: boolean[] = []
     store.subscribe((state) => seen.push(state.connected))
 
@@ -420,7 +418,7 @@ describe('createStellarWalletsKitStore', () => {
       const store = createStellarWalletsKitStore()
       const left = startLeftConnect(store)
       await failNewerConnect(store)
-      walletNetwork = 'Public Global Stellar Network ; September 2015'
+      walletNetwork = 'Test SDF Future Network ; October 2022'
       vi.mocked(StellarWalletsKit.disconnect).mockClear()
       const seen: boolean[] = []
       store.subscribe((state) => seen.push(state.connected))
@@ -824,8 +822,8 @@ describe('createStellarWalletsKitStore', () => {
     await vi.waitFor(() => expect(resolveNetwork).toBeDefined())
     await store.getState().connect('xbull')
     resolveNetwork?.({
-      network: 'PUBLIC',
-      networkPassphrase: 'Public Global Stellar Network ; September 2015',
+      network: 'FUTURENET',
+      networkPassphrase: 'Test SDF Future Network ; October 2022',
     })
     await expect(abandoned).rejects.toThrow('Switch the network')
 
@@ -868,7 +866,7 @@ describe('createStellarWalletsKitStore', () => {
 
     await expect(store.getState().isWalletReachable()).resolves.toBe(false)
   })
-  it('reports the network the wallet is actually on', async () => {
+  it('reports the network the wallet is actually on and follows its chain', async () => {
     const store = createStellarWalletsKitStore()
 
     walletNetwork = 'Test SDF Network ; September 2015'
@@ -876,6 +874,30 @@ describe('createStellarWalletsKitStore', () => {
     await expect(store.getState().getWalletNetwork()).resolves.toBe(
       'Test SDF Network ; September 2015'
     )
+    expect(store.getState().chainId).toBe(ChainId.XLMT)
+  })
+
+  it('keeps the chain when the wallet reports an unsupported network', async () => {
+    const store = createStellarWalletsKitStore()
+
+    walletNetwork = 'Test SDF Future Network ; October 2022'
+
+    await expect(store.getState().getWalletNetwork()).resolves.toBe(
+      'Test SDF Future Network ; October 2022'
+    )
+    expect(store.getState().chainId).toBe(ChainId.XLM)
+  })
+
+  it.each([
+    ['Public Global Stellar Network ; September 2015', ChainId.XLM],
+    ['Test SDF Network ; September 2015', ChainId.XLMT],
+  ])('connects a wallet on %s as chain %i', async (network, chainId) => {
+    const store = createStellarWalletsKitStore()
+    walletNetwork = network
+
+    await expect(store.getState().connect('varial')).resolves.toBe('GCONNECTED')
+
+    expect(store.getState()).toMatchObject({ chainId, connected: true })
   })
 
   it('falls back to mainnet when the module cannot report its network', async () => {
@@ -929,9 +951,7 @@ describe('createStellarWalletsKitStore', () => {
       expect(store.getState().wallets).toEqual([])
       expect(store.getState().address).toBeNull()
       expect(store.getState().connected).toBe(false)
-      expect(store.getState().networkPassphrase).toBe(
-        'Public Global Stellar Network ; September 2015'
-      )
+      expect(store.getState().chainId).toBe(ChainId.XLM)
     })
 
     it('leaves every action safe to call', async () => {

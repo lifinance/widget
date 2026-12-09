@@ -1,5 +1,6 @@
-import { ChainId, ChainType } from '@lifi/sdk'
+import { ChainType } from '@lifi/sdk'
 import {
+  getStellarNetworkPassphrase,
   StellarProvider as StellarSDKProvider,
   type StellarWallet,
 } from '@lifi/sdk-provider-stellar'
@@ -12,7 +13,10 @@ import {
   useRef,
 } from 'react'
 import { createSigningMethods } from '../stellar-kit/createSigningMethods.js'
-import { useStellarWalletsKit } from '../stellar-kit/useStellarWalletsKit.js'
+import {
+  getStellarWalletsKitStore,
+  useStellarWalletsKit,
+} from '../stellar-kit/useStellarWalletsKit.js'
 import type { StellarProviderConfig } from '../types.js'
 
 interface StellarProviderValuesProps {
@@ -24,7 +28,7 @@ export const StellarProviderValues: FC<
   PropsWithChildren<StellarProviderValuesProps>
 > = ({ children, isExternalContext, config }) => {
   const {
-    networkPassphrase,
+    chainId,
     wallets,
     selectedWallet,
     address,
@@ -54,7 +58,7 @@ export const StellarProviderValues: FC<
       connected && address
         ? {
             address,
-            chainId: ChainId.XLM,
+            chainId,
             chainType: ChainType.STL,
             connector,
             isConnected: connected,
@@ -71,7 +75,7 @@ export const StellarProviderValues: FC<
             isDisconnected: true,
             status: 'disconnected' as const,
           },
-    [address, connected, connecting, connector]
+    [address, chainId, connected, connecting, connector]
   )
 
   const addressRef = useRef(address)
@@ -88,28 +92,24 @@ export const StellarProviderValues: FC<
       if (!(await isWalletReachable())) {
         throw new Error('Wallet not connected')
       }
+      // The wallet's own network, so the SDK can refuse to sign a route on
+      // another one.
+      const networkPassphrase = await getWalletNetwork()
       return {
         address: walletAddress,
-        // The route's network is fixed; this is the wallet's own, so the SDK can
-        // refuse to sign a mismatch.
-        networkPassphrase: await getWalletNetwork(),
+        networkPassphrase,
         ...createSigningMethods({ walletAddress, networkPassphrase }),
       }
     }
     if (typeof config?.sdkProvider === 'function') {
-      return config.sdkProvider({ getWallet, networkPassphrase })
+      return config.sdkProvider({
+        getWallet,
+        networkPassphrase: getStellarNetworkPassphrase(chainId),
+      })
     }
-    return (
-      config?.sdkProvider ??
-      StellarSDKProvider({ getWallet, networkPassphrase })
-    )
+    return config?.sdkProvider ?? StellarSDKProvider({ getWallet })
     // oxlint-disable-next-line react/exhaustive-deps -- of the fields of `config`, the memo reads only `sdkProvider`; it calls `config.sdkProvider(...)` as a method to keep `this`
-  }, [
-    config?.sdkProvider,
-    networkPassphrase,
-    isWalletReachable,
-    getWalletNetwork,
-  ])
+  }, [config?.sdkProvider, chainId, isWalletReachable, getWalletNetwork])
 
   const installedWallets = useMemo(
     () =>
@@ -132,7 +132,10 @@ export const StellarProviderValues: FC<
       // connection instead of closing as if it succeeded.
       const connectedAddress = await connect(walletId)
       if (connectedAddress) {
-        onSuccess?.(connectedAddress, ChainId.XLM)
+        onSuccess?.(
+          connectedAddress,
+          getStellarWalletsKitStore().getState().chainId
+        )
       }
     },
     [connect]

@@ -5,6 +5,8 @@ import {
   StellarWalletsKit,
 } from '@creit.tech/stellar-wallets-kit'
 import { XBULL_ID } from '@creit.tech/stellar-wallets-kit/modules/xbull'
+import { ChainId } from '@lifi/sdk'
+import { getStellarChainId } from '@lifi/sdk-provider-stellar'
 import { create } from 'zustand'
 import {
   ENABLED_WALLET_IDS,
@@ -58,25 +60,35 @@ const safeDisconnect = async (): Promise<void> => {
 // cold; freighter-api gives up after 2s, so wait a little longer than that.
 const WALLET_REACHABLE_TIMEOUT_MS = 3000
 
-// Best effort: only Varial, Klever, Bitget and MetaMask implement getNetwork.
-const assertWalletNetwork = async (expected: string): Promise<void> => {
-  let actual: string | undefined
+// Best effort: only Varial, Klever, Bitget and MetaMask implement getNetwork. A wallet
+// that cannot tell is taken to be on mainnet; the SDK refuses to sign if it is not.
+const readWalletNetwork = async (): Promise<string> => {
   try {
-    actual = (await StellarWalletsKit.getNetwork()).networkPassphrase
+    // Klever and Bitget pass the extension's reply through untyped, so the
+    // passphrase can be absent.
+    return (
+      (await StellarWalletsKit.getNetwork()).networkPassphrase ??
+      Networks.PUBLIC
+    )
   } catch {
-    return
+    return Networks.PUBLIC
   }
-  if (actual && actual !== expected) {
+}
+
+const toSupportedChainId = (networkPassphrase: string): number => {
+  const chainId = getStellarChainId(networkPassphrase)
+  if (chainId === undefined) {
     throw new Error(
-      `The connected wallet is on the "${actual}" Stellar network, but the widget is configured for "${expected}". Switch the network in your wallet and connect again.`
+      `The connected wallet is on the "${networkPassphrase}" Stellar network, which is not supported (use Mainnet or Testnet). Switch the network in your wallet and connect again.`
     )
   }
+  return chainId
 }
 
 // SWK's wallet modules read `window` when constructed, so the server gets an inert store.
 const createServerStore = (): StellarWalletsKitStore =>
   create<StellarWalletsKitState>(() => ({
-    networkPassphrase: Networks.PUBLIC,
+    chainId: ChainId.XLM,
     wallets: [],
     selectedWalletId: null,
     selectedWallet: null,
@@ -101,7 +113,7 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
     return createServerStore()
   }
 
-  const { networkPassphrase, modules } = initStellarWalletsKit()
+  const { modules } = initStellarWalletsKit()
 
   let refreshing: Promise<void> | undefined
   let probeAgain = false
@@ -126,7 +138,7 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
     newestConnect.walletId === walletId
 
   const store = create<StellarWalletsKitState>((set, get) => ({
-    networkPassphrase,
+    chainId: ChainId.XLM,
     wallets: [],
     selectedWalletId: null,
     selectedWallet: null,
@@ -196,12 +208,17 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
             StellarWalletsKit.setWallet(walletId)
           }
           assertLatest()
-          await assertWalletNetwork(networkPassphrase)
+          const chainId = toSupportedChainId(await readWalletNetwork())
           assertLatest()
           // An older connect can write its address while this one checks the network.
           activeAddress.value = address
           settledConnect = connectSeq
-          set({ address, connected: Boolean(address), connecting: false })
+          set({
+            address,
+            chainId,
+            connected: Boolean(address),
+            connecting: false,
+          })
           return address ?? null
         } catch (error) {
           if (activeConnect === connectId) {
@@ -240,17 +257,14 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
       set({ address: null, connected: false })
     },
     async getWalletNetwork() {
-      try {
-        // Klever and Bitget pass the extension's reply through untyped, so the
-        // passphrase can be absent; that is unknown, not a mismatch.
-        return (
-          (await StellarWalletsKit.getNetwork()).networkPassphrase ??
-          Networks.PUBLIC
-        )
-      } catch {
-        // Five of the nine enabled modules have no getNetwork; treat them as compliant.
-        return Networks.PUBLIC
+      const networkPassphrase = await readWalletNetwork()
+      // The user can switch networks in the wallet at any time, and wallets
+      // emit no event for it, so every read keeps the account's chain current.
+      const chainId = getStellarChainId(networkPassphrase)
+      if (chainId !== undefined && chainId !== get().chainId) {
+        set({ chainId })
       }
+      return networkPassphrase
     },
     async isWalletReachable() {
       try {
@@ -278,6 +292,10 @@ export function createStellarWalletsKitStore(): StellarWalletsKitStore {
     const address =
       readSelectedWallet() !== null ? (event.payload.address ?? null) : null
     store.setState({ address, connected: Boolean(address) })
+    // A restored session keeps no network, so read the one the wallet is on.
+    if (address) {
+      void store.getState().getWalletNetwork()
+    }
   })
 
   // Fires immediately with the module SWK restored from its own storage, then

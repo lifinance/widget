@@ -57,13 +57,13 @@ const LEGACY_FREIGHTER_ID = 'freighter'
 
 let modules: readonly ModuleInterface[] = []
 
-// Drives SWK programmatically so wallets render in LI.FI's own menu. Mainnet only.
+// Drives SWK programmatically so wallets render in LI.FI's own menu. The kit's network
+// is only a default: every signing request names the network of the route's chain.
 export function initStellarWalletsKit(): {
-  networkPassphrase: string
   modules: readonly ModuleInterface[]
 } {
   if (modules.length > 0) {
-    return { networkPassphrase: Networks.PUBLIC, modules }
+    return { modules }
   }
 
   modules = [
@@ -84,5 +84,5 @@ export function initStellarWalletsKit(): {
     StellarWalletsKit.setWallet(VARIAL_ID)
   }
 
-  return { networkPassphrase: Networks.PUBLIC, modules }
+  return { modules }
 }

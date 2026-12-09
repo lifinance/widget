@@ -12,7 +12,8 @@ export interface StellarWalletInfo extends StellarWalletIdentity {
 }
 
 export interface StellarWalletsKitProps {
-  networkPassphrase: string
+  /** LI.FI chain of the network the connected wallet was last seen on. */
+  chainId: number
   wallets: StellarWalletInfo[]
   selectedWalletId: string | null
   /**
