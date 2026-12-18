@@ -9,9 +9,12 @@
     "dev:staging": "vite --mode staging",
     "dev:local": "vite --mode localhost",
     "build": "vite build",
-    "clean": "rm -rf dist tsconfig.tsbuildinfo",
+    "build:authenticated": "vite build --mode authenticated",
+    "clean": "rm -rf dist dist-authenticated tsconfig.tsbuildinfo",
     "preview": "vite preview",
-    "check:types": "tsc --noEmit"
+    "check:types": "tsc --noEmit",
+    "serve:authenticated": "node server/playground.mjs",
+    "test": "node --test server/*.test.mjs"
   },
   "author": "Eugene Chybisov <eugene@li.finance>",
   "dependencies": {
@@ -19,6 +22,7 @@
     "@tanstack/react-query": "^5.108.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sirv": "3.0.2",
     "vite-plugin-mkcert": "^2.1.0"
   },
   "devDependencies": {

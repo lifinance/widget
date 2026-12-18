@@ -13,6 +13,18 @@ import type { JSX, PropsWithChildren } from 'react'
 
 const queryClient = new QueryClient()
 
+const playgroundConfig =
+  import.meta.env.MODE === 'authenticated'
+    ? {
+        ...defaultWidgetConfig,
+        apiKey: undefined,
+        sdkConfig: {
+          ...defaultWidgetConfig.sdkConfig,
+          apiUrl: new URL('/api/v1', window.location.origin).href,
+        },
+      }
+    : defaultWidgetConfig
+
 const AppProvider = ({ children }: PropsWithChildren) => {
   const checkoutToChainRaw = import.meta.env.VITE_CHECKOUT_TO_CHAIN
   const checkoutToChain = checkoutToChainRaw
@@ -31,7 +43,7 @@ const AppProvider = ({ children }: PropsWithChildren) => {
       checkoutToAddress={import.meta.env.VITE_CHECKOUT_TO_ADDRESS || undefined}
     >
       <QueryClientProvider client={queryClient}>
-        <WidgetConfigProvider defaultWidgetConfig={defaultWidgetConfig}>
+        <WidgetConfigProvider defaultWidgetConfig={playgroundConfig}>
           <EditToolsProvider>
             <PlaygroundThemeProvider>
               <FontLoaderProvider>{children}</FontLoaderProvider>

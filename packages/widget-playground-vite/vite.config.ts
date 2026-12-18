@@ -7,6 +7,18 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'authenticated-playground',
+      apply: (_, { mode }) => mode === 'authenticated',
+      config: () => ({ build: { outDir: 'dist-authenticated' } }),
+      configResolved({ env }) {
+        if (env.VITE_API_KEY) {
+          throw new Error(
+            'Unset VITE_API_KEY for the private build. Set PLAYGROUND_API_KEY only on the server.'
+          )
+        }
+      },
+    },
     // mkcert(),
     nodePolyfills(),
     react(),
