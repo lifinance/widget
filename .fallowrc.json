@@ -1,0 +1,59 @@
+{
+  "publicPackages": [
+    "@lifi/wallet-management",
+    "@lifi/widget",
+    "@lifi/widget-light",
+    "@lifi/widget-provider",
+    "@lifi/widget-provider-bitcoin",
+    "@lifi/widget-provider-ethereum",
+    "@lifi/widget-provider-solana",
+    "@lifi/widget-provider-stellar",
+    "@lifi/widget-provider-sui",
+    "@lifi/widget-provider-tron",
+    "@lifi/widget-provider-zcash"
+  ],
+  "ignorePatterns": [
+    ".claude/**",
+    "examples/**",
+    "e2e/**",
+    "packages/widget-embedded/**"
+  ],
+  "ignoreFindings": [
+    "scripts/**",
+    "packages/widget-light/src/config/version.ts",
+    "packages/widget/src/config/version.ts"
+  ],
+  "ignoreDependencies": ["@mui/system", "csstype"],
+  "workspaces": {
+    "settings": {
+      "packages/widget": {
+        "ignoreDependencies": [
+          "@transak/ui-js-sdk",
+          "@meshconnect/web-link-sdk"
+        ]
+      },
+      "packages/widget-light": {
+        "ignoreDependencies": [
+          "wagmi",
+          "viem",
+          "@bigmi/client",
+          "@bigmi/react",
+          "@mysten/dapp-kit-react",
+          "@wallet-standard/base"
+        ]
+      },
+      "packages/widget-playground": {
+        "ignoreDependencies": [
+          "@base-org/account",
+          "@coinbase/wallet-sdk",
+          "@metamask/connect-evm",
+          "@walletconnect/ethereum-provider"
+        ]
+      }
+    }
+  },
+  "rules": {
+    "unused-dev-dependencies": "error",
+    "unused-optional-dependencies": "off"
+  }
+}

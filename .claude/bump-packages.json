@@ -1,4 +1,5 @@
 {
+  "checks": ["fallow:deps"],
   "heldMajors": [
     {
       "name": "@solana/web3.js",
