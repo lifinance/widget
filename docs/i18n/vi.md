@@ -81,7 +81,6 @@ These terms are in use in the current texts. Use them for the same concepts.
 | English | Use |
 | --- | --- |
 | 7d / 30d (APY window) | 7 ngày / 30 ngày ('APY 7 ngày', 'APY (7 ngày)'.) |
-| Abstract Wallet | ví Abstract ('Ví Abstract chỉ tồn tại trên Abstract'. Not Latin 'wallet' (term 19).) |
 | amount | số lượng (token amount); số tiền (USD or fiat value) ('Số lượng' as vi-B. 'Số tiền tối thiểu là {{amount, currencyExt(...)}}'. 'Số tiền báo giá' / 'Số tiền hiện tại' follow the term 12 note.) |
 | asset | tài sản (Filters and labels: 'Tài sản', 'Theo tài sản'. Generic crypto assets: 'tài sản mã hóa'.) |
 | Best Return (route tag and route priority) | Giá tốt nhất ('Lợi nhuận' reads as profit or yield. Fastest = 'Nhanh nhất'.) |

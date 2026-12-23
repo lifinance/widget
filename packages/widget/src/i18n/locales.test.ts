@@ -63,7 +63,6 @@ const brandNames = [
   'Composer',
   'Perps',
   'RWA',
-  'Abstract',
   'Ethereum',
   'SEI',
   'Solana',
