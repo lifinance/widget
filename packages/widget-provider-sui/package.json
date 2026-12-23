@@ -1,6 +1,6 @@
 {
   "name": "@lifi/widget-provider-sui",
-  "version": "4.1.10",
+  "version": "4.1.11",
   "description": "LI.FI Widget Provider for Sui blockchain integration.",
   "type": "module",
   "main": "./src/index.ts",
@@ -37,13 +37,13 @@
     "lifi"
   ],
   "dependencies": {
-    "@lifi/sdk": "^4.12.1",
-    "@lifi/sdk-provider-sui": "^4.2.11",
+    "@lifi/sdk": "^4.14.0",
+    "@lifi/sdk-provider-sui": "^4.3.0",
     "@lifi/widget-provider": "workspace:*",
-    "@mysten/sui": "^2.39.1"
+    "@mysten/sui": "^3.0.1"
   },
   "peerDependencies": {
-    "@mysten/dapp-kit-react": "^2.1.45",
+    "@mysten/dapp-kit-react": "^3.0.1",
     "react": ">=19"
   },
   "devDependencies": {

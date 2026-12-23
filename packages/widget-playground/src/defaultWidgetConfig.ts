@@ -78,7 +78,7 @@ export const widgetBaseConfig: WidgetConfig = {
   //   showFeeTooltip: true,
   // },
   // showSingleRoute: true,
-  useRelayerRoutes: true,
+  useGaslessRoutes: true,
   buildUrl: true,
   // hiddenUI: { poweredBy: true, language: true, appearance: true, drawerCloseButton: true, toAddress: true },
   // disabledUI: { toAddress: true, fromAmount: true, toToken: true, fromToken: true },
@@ -308,6 +308,25 @@ export const widgetBaseConfig: WidgetConfig = {
   //       route.gasCostUSD ? Number(route.gasCostUSD) < 1 : false,
   //   },
   // ],
+  // chains: {
+  //   pinned: [
+  //     {
+  //       chainId: ChainId.BAS,
+  //       label: { text: 'NEW' },
+  //     },
+  //     {
+  //       chainId: ChainId.ARB,
+  //       label: {
+  //         text: 'Zero fees this week',
+  //         sx: {
+  //           background: 'linear-gradient(90deg, #ff0404, #ff04c8)',
+  //           color: '#ffffff',
+  //         },
+  //       },
+  //       side: 'to',
+  //     },
+  //   ],
+  // },
 }
 
 export const defaultWidgetConfig: Partial<WidgetConfig> = {

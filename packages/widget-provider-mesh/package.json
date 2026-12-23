@@ -1,6 +1,6 @@
 {
   "name": "@lifi/widget-provider-mesh",
-  "version": "4.0.8",
+  "version": "4.0.9",
   "private": true,
   "description": "LI.FI Widget on-ramp provider for Mesh (CEX transfers). Plug into LifiWidgetCheckout via the onRampProviders prop.",
   "type": "module",
@@ -39,7 +39,7 @@
     "lifi"
   ],
   "dependencies": {
-    "@meshconnect/web-link-sdk": "^3.15.0"
+    "@meshconnect/web-link-sdk": "^3.17.0"
   },
   "peerDependencies": {
     "@lifi/widget-provider": "workspace:*",

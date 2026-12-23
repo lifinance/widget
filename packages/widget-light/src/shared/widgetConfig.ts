@@ -220,10 +220,20 @@ export type WidgetLanguageResources = Record<string, Record<string, unknown>>
 // Chain filtering (mirrors WidgetChains)
 // ---------------------------------------------------------------------------
 
+export type WidgetChainLabel = WidgetRouteLabel
+
+export interface WidgetPinnedChain {
+  chainId: number
+  label?: WidgetChainLabel
+  tooltip?: string
+  side?: 'from' | 'to'
+}
+
 export type WidgetChains = {
   types?: WidgetAllowDeny<WidgetChainType>
   from?: WidgetAllowDeny<number>
   to?: WidgetAllowDeny<number>
+  pinned?: WidgetPinnedChain[]
 } & WidgetAllowDeny<number>
 
 // ---------------------------------------------------------------------------
@@ -393,7 +403,13 @@ export interface WidgetLightConfig {
    * @default false
    */
   showSingleRoute?: boolean
-  useRelayerRoutes?: boolean
+  /**
+   * When true, adds the best gasless route to the routes. With a gasless route
+   * the user signs a message, and LI.FI pays the source chain gas from a fee in
+   * the source token. EVM source chains and connected wallets only.
+   * @default false
+   */
+  useGaslessRoutes?: boolean
 
   // -- Wallet / SDK --
   walletConfig?: WidgetWalletConfig

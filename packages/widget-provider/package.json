@@ -1,6 +1,6 @@
 {
   "name": "@lifi/widget-provider",
-  "version": "4.6.2",
+  "version": "4.7.0",
   "description": "LI.FI Widget Provider - base provider package for blockchain integrations.",
   "type": "module",
   "main": "./src/index.ts",
@@ -43,7 +43,7 @@
     "lifi"
   ],
   "dependencies": {
-    "@lifi/sdk": "^4.12.1",
+    "@lifi/sdk": "^4.14.0",
     "zustand": "^5.1.0"
   },
   "peerDependencies": {
@@ -54,6 +54,6 @@
     "madge": "^8.0.0",
     "react": "^19.3.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
