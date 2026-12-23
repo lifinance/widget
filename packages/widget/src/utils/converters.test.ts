@@ -245,7 +245,7 @@ describe('buildRouteFromTxHistory provider fee', () => {
 
   // 0xe2e967a68baa25f004b85ba449732c571e7ec450218e5282d08356103fda3141
   it('should show value as the fee of an ERC20 send without non-included fees', () => {
-    const chainId = 2741
+    const chainId = 1
     const PENGU: TestToken = {
       address: '0x9eBe3A824Ca958e4b3Da772D2065518F009CBa62',
       symbol: 'PENGU',
