@@ -6,8 +6,14 @@ import {
   createConnector,
   type CreateConnectorFn,
 } from 'wagmi'
-import { getConnectorClient, switchChain } from 'wagmi/actions'
+import { getConnectorClient, reconnect, switchChain } from 'wagmi/actions'
 import { syncWagmiConfig } from './syncWagmiConfig.js'
+
+// The real `reconnect`, wrapped so that a test can make one call fail.
+vi.mock('wagmi/actions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('wagmi/actions')>()
+  return { ...actual, reconnect: vi.fn(actual.reconnect) }
+})
 
 type Instance = {
   request: () => Promise<null>
@@ -109,6 +115,43 @@ const createChains = (priceUSD: string): [Chain, ...Chain[]] => [
   createChain(8453, { priceUSD }),
   createChain(42161, { priceUSD }),
 ]
+
+// A connector that is not authorized and whose provider waits for `gate`, so
+// a reconnect that tries it stays busy until the test opens the gate.
+const createSlowConnectorFn = (gate: Promise<void>): CreateConnectorFn =>
+  createConnector(() => ({
+    id: 'slow',
+    name: 'Slow',
+    type: 'slow',
+    async connect() {
+      throw new Error('Not authorized.')
+    },
+    async disconnect() {},
+    async getAccounts() {
+      return []
+    },
+    async getChainId() {
+      return 1
+    },
+    async getProvider() {
+      await gate
+      return {}
+    },
+    async isAuthorized() {
+      return false
+    },
+    onAccountsChanged() {},
+    onChainChanged() {},
+    onDisconnect() {},
+  }))
+
+const createGate = () => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return { gate, release }
+}
 
 const createTestConfig = (): Config =>
   createConfig({
@@ -356,35 +399,8 @@ describe('syncWagmiConfig', () => {
 
   it('reconnects a connector that is added while a reconnect runs', async () => {
     const config = createTestConfig()
-    let release!: () => void
-    const gate = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    const slowConnectorFn = createConnector(() => ({
-      id: 'slow',
-      name: 'Slow',
-      type: 'slow',
-      async connect() {
-        throw new Error('Not authorized.')
-      },
-      async disconnect() {},
-      async getAccounts() {
-        return []
-      },
-      async getChainId() {
-        return 1
-      },
-      async getProvider() {
-        await gate
-        return {}
-      },
-      async isAuthorized() {
-        return false
-      },
-      onAccountsChanged() {},
-      onChainChanged() {},
-      onDisconnect() {},
-    }))
+    const { gate, release } = createGate()
+    const slowConnectorFn = createSlowConnectorFn(gate)
     const added = createClosureConnector()
 
     await syncWagmiConfig(config, [slowConnectorFn], createChains('3000'))
@@ -449,5 +465,69 @@ describe('syncWagmiConfig', () => {
       id: 'closureConnector',
       name: 'Closure Connector',
     })
+  })
+  it('reconnects a new connector when another caller is reconnecting', async () => {
+    // Like the host app's WagmiProvider with `reconnectOnMount`, or Reown AppKit.
+    const { gate, release } = createGate()
+    const config = createConfig({
+      chains: [createChain(1)],
+      client: () => ({}) as never,
+      storage: null,
+      multiInjectedProviderDiscovery: false,
+      connectors: [createSlowConnectorFn(gate)],
+    })
+    const outsideReconnect = reconnect(config)
+    expect(config.state.status).toBe('connecting')
+    const added = createClosureConnector()
+
+    await syncWagmiConfig(config, [added.connectorFn], createChains('3000'))
+    release()
+    await outsideReconnect
+
+    await vi.waitFor(() => expect(config.state.status).toBe('connected'))
+    expect(config.state.current).toBe(config.connectors[0].uid)
+  })
+
+  it('reconnects after a busy status that never ends, once the wait times out', async () => {
+    vi.useFakeTimers()
+    try {
+      const config = createTestConfig()
+      // A status that no run will clear.
+      config.setState((state) => ({ ...state, status: 'connecting' }))
+      const added = createClosureConnector()
+
+      await syncWagmiConfig(config, [added.connectorFn], createChains('3000'))
+      expect(config.state.status).toBe('connecting')
+      await vi.advanceTimersByTimeAsync(30_000)
+      vi.useRealTimers()
+
+      await vi.waitFor(() => expect(config.state.status).toBe('connected'))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps reconnecting on later syncs after a reconnect fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const config = createTestConfig()
+      const first = createClosureConnector()
+      vi.mocked(reconnect).mockRejectedValueOnce(new Error('storage failed'))
+
+      await syncWagmiConfig(config, [first.connectorFn], createChains('3000'))
+      await vi.waitFor(() => expect(warn).toHaveBeenCalledOnce())
+      expect(config.state.status).not.toBe('connected')
+
+      const added = createClosureConnector()
+      await syncWagmiConfig(
+        config,
+        [first.connectorFn, added.connectorFn],
+        createChains('3000')
+      )
+
+      await vi.waitFor(() => expect(config.state.status).toBe('connected'))
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
