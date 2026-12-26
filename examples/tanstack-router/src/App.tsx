@@ -156,7 +156,7 @@ function WidgetPage() {
       <LiFiWidget
         config={config}
         integrator="tanstack-router-example"
-        apiKey="YOUR_LIFI_API_KEY"
+        apiKey={import.meta.env.VITE_API_KEY}
       />
     </div>
   )

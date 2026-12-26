@@ -24,7 +24,7 @@ export function LiFiWidget() {
         <LiFiWidgetLazy
           config={config}
           integrator="react-router-example"
-          apiKey="YOUR_LIFI_API_KEY"
+          apiKey={import.meta.env.VITE_API_KEY}
         />
       </Suspense>
     </ClientOnly>

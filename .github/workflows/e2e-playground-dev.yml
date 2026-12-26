@@ -44,6 +44,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
+  NEXT_PUBLIC_LIFI_API_KEY: ${{ secrets.VITE_API_KEY }}
+
 jobs:
   # ── Boot the playground in dev mode and run the smoke suite ──────────────────
   dev-smoke:
@@ -71,8 +75,8 @@ jobs:
       #
       # No build step: `pnpm dev` runs Vite in development mode and resolves the widget
       # packages from source. The committed .env supplies public wallet-connect IDs and the
-      # production API URL, so no secrets are needed (do NOT use dev:dev / --mode dev, which
-      # requires a git-ignored VITE_API_KEY).
+      # production API URL. VITE_API_KEY supplies the public test key for API auth
+      # (do NOT use dev:dev / --mode dev, which requires a git-ignored key).
       - name: Start dev server
         id: dev-server
         run: |

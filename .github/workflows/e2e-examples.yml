@@ -12,6 +12,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
+  NEXT_PUBLIC_LIFI_API_KEY: ${{ secrets.VITE_API_KEY }}
+
 jobs:
   # ── Detect which examples need testing ──────────────────────────────────────
   detect-changes:

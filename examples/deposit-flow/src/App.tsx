@@ -20,7 +20,7 @@ export function App() {
       mode: 'custom',
       modeOptions: { custom: { type: 'deposit' } },
       integrator: 'ProtocolName',
-      apiKey: 'YOUR_LIFI_API_KEY',
+      apiKey: import.meta.env.VITE_API_KEY,
       disabledUI: { toAddress: true },
       hiddenUI: { appearance: true, language: true },
       showSingleRoute: true,
