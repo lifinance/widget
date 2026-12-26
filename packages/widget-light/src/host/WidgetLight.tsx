@@ -54,12 +54,21 @@ export interface WidgetLightProps {
  * @example
  * <WidgetLight
  *   src="/widget.html"
- *   config={{ integrator: 'my-app', fromChain: 1 }}
+ *   config={{ integrator: 'my-app', apiKey: 'YOUR_LIFI_API_KEY', fromChain: 1 }}
  *   handlers={[ethHandler, solHandler]}
  *   iframeOrigin="https://widget.li.fi"
  *   style={{ width: 392, height: 640, borderRadius: 16 }}
  * />
  */
+export function assertWidgetLightConfig(config: WidgetLightConfig): void {
+  if (!config.integrator?.trim()) {
+    throw new Error('Required property "integrator" is missing.')
+  }
+  if (!config.apiKey?.trim()) {
+    throw new Error('Required property "apiKey" is missing.')
+  }
+}
+
 export function WidgetLight({
   src = DEFAULT_WIDGET_URL,
   config,
@@ -74,6 +83,8 @@ export function WidgetLight({
   className,
   title = 'LI.FI Widget',
 }: WidgetLightProps): JSX.Element {
+  assertWidgetLightConfig(config)
+
   const { iframeRef } = useWidgetLightHost({
     config,
     handlers,

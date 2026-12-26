@@ -19,7 +19,11 @@ export function LiFiWidget() {
 
   return (
     <Suspense fallback={<div style={{ minHeight: 682 }} />}>
-      <LiFiWidgetLazy config={config} integrator="remix-example" />
+      <LiFiWidgetLazy
+        config={config}
+        integrator="remix-example"
+        apiKey="YOUR_LIFI_API_KEY"
+      />
     </Suspense>
   )
 }

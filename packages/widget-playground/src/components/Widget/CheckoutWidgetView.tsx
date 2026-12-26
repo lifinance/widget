@@ -42,6 +42,7 @@ export function CheckoutWidgetView(): JSX.Element {
   const checkoutConfig = useMemo(
     () => ({
       ...config,
+      apiKey: config?.apiKey ?? widgetBaseConfig.apiKey,
       providers: config?.providers ?? widgetBaseConfig.providers,
       toChain: resolvedToChain,
       toToken: resolvedToToken,

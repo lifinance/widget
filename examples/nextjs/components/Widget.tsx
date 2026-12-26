@@ -17,7 +17,11 @@ export function Widget() {
 
   return (
     <ClientOnly fallback={<WidgetSkeleton config={config} />}>
-      <LiFiWidget config={config} integrator="nextjs-example" />
+      <LiFiWidget
+        config={config}
+        integrator="nextjs-example"
+        apiKey="YOUR_LIFI_API_KEY"
+      />
     </ClientOnly>
   )
 }

@@ -12,6 +12,7 @@ import {
 } from '@lifi/widget'
 import type { JSX } from 'react'
 import { useCallback, useEffect, useRef } from 'react'
+import { widgetBaseConfig } from '../../defaultWidgetConfig.js'
 import { useFormValues } from '../../store/editTools/useFormValues.js'
 import { useSkeletonToolValues } from '../../store/editTools/useSkeletonToolValues.js'
 import { useConfig } from '../../store/widgetConfig/useConfig.js'
@@ -72,6 +73,7 @@ export function WidgetView(): JSX.Element {
           config={config}
           ref={drawerRef}
           integrator="li.fi-playground"
+          apiKey={config?.apiKey ?? widgetBaseConfig.apiKey}
           formRef={formRef}
           open
         />

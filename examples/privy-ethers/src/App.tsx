@@ -15,6 +15,7 @@ function App() {
           <Grid size={{ sm: 12, md: 7 }}>
             <LiFiWidget
               integrator="vite-example"
+              apiKey="YOUR_LIFI_API_KEY"
               config={{
                 theme: {
                   container: {

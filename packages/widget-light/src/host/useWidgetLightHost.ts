@@ -56,7 +56,7 @@ export interface UseWidgetLightHostOptions {
  * function HostPage() {
  *   const ethHandler = useEthereumIframeHandler()
  *   const { iframeRef } = useWidgetLightHost({
- *     config: { integrator: 'my-app', fromChain: 1, toChain: 137 },
+ *     config: { integrator: 'my-app', apiKey: 'YOUR_LIFI_API_KEY', fromChain: 1, toChain: 137 },
  *     handlers: [ethHandler],
  *     iframeOrigin: 'https://widget.li.fi',
  *   })

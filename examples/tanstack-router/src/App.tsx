@@ -153,7 +153,11 @@ function WidgetPage() {
         The widget below uses TanStack Router internally for navigation between
         its own pages (settings, token selection, etc.).
       </p>
-      <LiFiWidget config={config} integrator="tanstack-router-example" />
+      <LiFiWidget
+        config={config}
+        integrator="tanstack-router-example"
+        apiKey="YOUR_LIFI_API_KEY"
+      />
     </div>
   )
 }

@@ -19,6 +19,7 @@ function Main() {
       <WalletHeader />
       <LiFiWidget
         integrator="vite-example"
+        apiKey="YOUR_LIFI_API_KEY"
         config={{
           walletConfig: {
             onConnect: handleOnConnect,

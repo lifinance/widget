@@ -10,8 +10,8 @@ export interface CheckoutConfig {
   integrator: string
   onSuccess?: (result: CheckoutResult) => void
   onError?: (error: CheckoutError) => void
-  /** `WidgetConfig` overrides. Set the session API URL via `sdkConfig.apiUrl`. */
-  config?: Partial<WidgetConfig>
+  /** Widget overrides. `apiKey` is required from the next major version. */
+  config: Partial<WidgetConfig> & Pick<WidgetConfig, 'apiKey'>
   /** Persist pending checkouts and resume on next mount. @default true */
   resumePending?: boolean
   /**

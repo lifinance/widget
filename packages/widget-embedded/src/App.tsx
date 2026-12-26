@@ -50,6 +50,7 @@ export function App(): JSX.Element | null {
       <WidgetEventsBridge />
       <LiFiWidget
         integrator={(widgetConfig.integrator as string) ?? 'widget-embedded'}
+        apiKey={widgetConfig.apiKey ?? ''}
         providers={IFRAME_PROVIDERS}
         config={widgetConfig}
       />

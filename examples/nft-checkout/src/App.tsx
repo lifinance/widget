@@ -52,6 +52,7 @@ export const App = (): JSX.Element => {
           contractTool={openSeaContractTool}
           config={widgetConfig}
           integrator={widgetConfig.integrator}
+          apiKey={widgetConfig.apiKey}
           open
         />
       </Box>

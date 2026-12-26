@@ -220,12 +220,14 @@ export function App() {
 | Field | Type | Description |
 |-------|------|-------------|
 | `integrator` | `string` | Your project identifier for LI.FI analytics |
+| `apiKey` | `string` | Public widget API key from the LI.FI Partner Portal |
 
 ### Common Options
 
 ```ts
 const config: WidgetLightConfig = {
   integrator: 'your-project-name',
+  apiKey: 'YOUR_LIFI_API_KEY',
 
   // Layout
   variant: 'wide',                    // 'compact' | 'wide' | 'drawer'
@@ -248,7 +250,6 @@ const config: WidgetLightConfig = {
   },
 
   // API and routing
-  apiKey: 'your-api-key',
   fee: 0.03,                          // Integrator fee (0-1)
   sdkConfig: {
     routeOptions: {

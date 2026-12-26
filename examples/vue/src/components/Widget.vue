@@ -23,6 +23,7 @@ export default {
           },
         },
         integrator: 'vue-example',
+        apiKey: 'YOUR_LIFI_API_KEY',
       },
     }
   },

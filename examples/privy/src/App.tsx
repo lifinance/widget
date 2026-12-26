@@ -11,6 +11,7 @@ function App() {
         <WalletHeader />
         <LiFiWidget
           integrator="vite-example"
+          apiKey="YOUR_LIFI_API_KEY"
           config={{
             theme: {
               container: {

@@ -78,7 +78,7 @@ describe('StoreProvider storage scope', () => {
   })
 
   it('names the persisted stores from keyPrefix when only that is set', async () => {
-    await render({ integrator: 'test', keyPrefix: 'legacy' })
+    await render({ integrator: 'test', apiKey: 'test', keyPrefix: 'legacy' })
 
     for (const store of PERSISTED) {
       expect(recorded.namePrefix[store]).toBe('legacy')
@@ -88,6 +88,7 @@ describe('StoreProvider storage scope', () => {
   it('names the persisted stores from storageScopeKey over keyPrefix', async () => {
     await render({
       integrator: 'test',
+      apiKey: 'test',
       keyPrefix: 'legacy',
       storageScopeKey: 'store',
     })
@@ -98,7 +99,7 @@ describe('StoreProvider storage scope', () => {
   })
 
   it('keeps the historical names when nothing is set', async () => {
-    await render({ integrator: 'test' })
+    await render({ integrator: 'test', apiKey: 'test' })
 
     for (const store of PERSISTED) {
       expect(recorded.namePrefix[store]).toBeUndefined()

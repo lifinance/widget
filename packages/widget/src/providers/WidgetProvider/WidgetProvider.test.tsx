@@ -46,7 +46,7 @@ describe('WidgetProvider scope keys', () => {
   // An integration that only ever set the deprecated keyPrefix keeps its
   // isolation: everything below reads the resolved keys, never keyPrefix.
   it('resolves both scopes from keyPrefix alone', async () => {
-    await render({ integrator: 'test', keyPrefix: 'legacy' })
+    await render({ integrator: 'test', apiKey: 'test', keyPrefix: 'legacy' })
 
     expect(seen?.storageScopeKey).toBe('legacy')
     expect(seen?.queryScopeKey).toBe('legacy')
@@ -55,6 +55,7 @@ describe('WidgetProvider scope keys', () => {
   it('prefers the explicit scopes over keyPrefix', async () => {
     await render({
       integrator: 'test',
+      apiKey: 'test',
       keyPrefix: 'legacy',
       storageScopeKey: 'store',
       queryScopeKey: 'query',
@@ -65,9 +66,21 @@ describe('WidgetProvider scope keys', () => {
   })
 
   it('keeps the historical storage names and the default query scope when nothing is set', async () => {
-    await render({ integrator: 'test' })
+    await render({ integrator: 'test', apiKey: 'test' })
 
     expect(seen?.storageScopeKey).toBeUndefined()
     expect(seen?.queryScopeKey).toBe('li.fi')
+  })
+
+  it('requires an API key before rendering the widget', async () => {
+    await expect(
+      render({ integrator: 'test' } as WidgetConfig)
+    ).rejects.toThrow('Required property "apiKey" is missing.')
+  })
+
+  it('rejects a whitespace-only API key', async () => {
+    await expect(render({ integrator: 'test', apiKey: '   ' })).rejects.toThrow(
+      'Required property "apiKey" is missing.'
+    )
   })
 })

@@ -14,6 +14,7 @@ import ReactAdapter from './ReactAdapter.svelte'
     },
   }}
   integrator="svelte-example"
+  apiKey="YOUR_LIFI_API_KEY"
 />
 
 <style>
