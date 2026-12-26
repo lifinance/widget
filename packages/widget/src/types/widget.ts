@@ -531,14 +531,17 @@ export interface WidgetConfigPartialProps {
   config?: Partial<WidgetConfig>
 }
 
-/** The API key is required, either as a prop or inside `config`. */
+/**
+ * The API key is required, either as a prop or inside `config`. Kept out of
+ * `WidgetProps`, because wrappers can't extend or `Omit` from a union.
+ */
 export type WidgetApiKeyProps =
   | Pick<WidgetConfig, 'apiKey'>
   | { apiKey?: string; config: Pick<WidgetConfig, 'apiKey'> }
 
 export type WidgetProps = WidgetDrawerProps &
   Omit<WidgetConfig, 'apiKey'> &
-  WidgetApiKeyProps &
+  Partial<Pick<WidgetConfig, 'apiKey'>> &
   WidgetConfigPartialProps &
   FormRefProps
 

@@ -52,7 +52,7 @@ export const CheckoutButton = () => {
     <>
       <button onClick={() => setOpen(true)}>Deposit</button>
       <LifiWidgetCheckout
-        integrator="Your dApp/company name"
+        integrator="your-integration-id"
         open={open}
         onClose={() => setOpen(false)}
         onRampProviders={[transakProvider(), meshProvider()]}
@@ -83,7 +83,7 @@ export const CheckoutButton = () => {
       <button onClick={() => ref.current?.open()}>Deposit</button>
       <LifiWidgetCheckout
         ref={ref}
-        integrator="Your dApp/company name"
+        integrator="your-integration-id"
         config={{
           toChain: 1,
           toToken: '0x...',
@@ -101,7 +101,7 @@ The ref exposes `open()`, `close()`, and `isOpen()`.
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `integrator` | `string` | Your integrator id (defaults to `lifi-widget-checkout`). |
+| `integrator` | `string` | ID of the integration `config.apiKey` belongs to. The default `lifi-widget-checkout` doesn't match your key. |
 | `config` | `Partial<WidgetConfig> & Pick<WidgetConfig, 'apiKey'>` | Widget overrides: destination token (`toChain`/`toToken`, required), `apiKey` (required), theme, allow/deny lists. |
 | `onRampProviders` | `OnRampProvider[]` | On-ramp providers to enable (`transakProvider()`, `meshProvider()`). Defaults to `[]`. |
 | `onSuccess` | `(result: CheckoutResult) => void` | Called when a deposit completes. |

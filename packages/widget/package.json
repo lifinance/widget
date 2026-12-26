@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./shared": "./src/shared.ts",
+    "./hosted": "./src/hosted.ts",
     "./queries": "./src/queries/index.ts"
   },
   "sideEffects": false,

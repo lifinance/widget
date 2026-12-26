@@ -99,7 +99,8 @@ import { useEthereumIframeHandler } from '@lifi/widget-light/ethereum'
 import { useMemo } from 'react'
 
 const widgetConfig: WidgetLightConfig = {
-  integrator: 'your-project-name',       // Required — identifies you in LI.FI analytics
+  integrator: 'your-integration-id',      // Required — ID of the integration the key belongs to
+  apiKey: 'YOUR_LIFI_API_KEY',            // Required — public widget key from the Partner Portal
   variant: 'wide',                        // 'compact' | 'wide' | 'drawer'
   theme: {
     container: {

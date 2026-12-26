@@ -16,7 +16,7 @@ export default function DynamicWidget() {
     <LiFiWidget
       config={config}
       integrator="nextjs-example"
-      apiKey={process.env.NEXT_PUBLIC_LIFI_API_KEY}
+      apiKey={process.env.NEXT_PUBLIC_LIFI_API_KEY ?? ''}
     />
   )
 }

@@ -1,5 +1,5 @@
 import { EthereumProvider } from '@lifi/widget-provider-ethereum'
-import { HostedWidget } from '@lifi/widget/shared'
+import { HostedWidget } from '@lifi/widget/hosted'
 import type { JSX, PropsWithChildren } from 'react'
 import { BitcoinIframeProviderValues } from './providers/iframe/BitcoinIframeProviderValues.js'
 import { SolanaIframeProviderValues } from './providers/iframe/SolanaIframeProviderValues.js'

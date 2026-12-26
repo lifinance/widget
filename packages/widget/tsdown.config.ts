@@ -2,7 +2,12 @@ import { defineConfig, type UserConfig } from 'tsdown'
 
 const defaultConfig: UserConfig = defineConfig({
   // Its own entry: published separately as `@lifi/widget/queries`.
-  entry: ['src/index.ts', 'src/shared.ts', 'src/queries/index.ts'],
+  entry: [
+    'src/index.ts',
+    'src/shared.ts',
+    'src/hosted.ts',
+    'src/queries/index.ts',
+  ],
   outDir: 'dist/esm',
   format: 'esm',
   unbundle: true,

@@ -7,6 +7,7 @@ import { AppDrawer } from './AppDrawer.js'
 import { AppProvider } from './AppProvider.js'
 import type {
   FormRefProps,
+  WidgetApiKeyProps,
   WidgetConfig,
   WidgetDrawerProps,
   WidgetProps,
@@ -17,7 +18,7 @@ type HostedWidgetProps = WidgetDrawerProps &
   FormRefProps & { ref?: Ref<WidgetDrawer> }
 
 export const App = (
-  props: WidgetProps & { ref?: Ref<WidgetDrawer> }
+  props: WidgetProps & WidgetApiKeyProps & { ref?: Ref<WidgetDrawer> }
 ): JSX.Element => {
   const { apiKey } = { ...props, ...props.config }
   if (!apiKey?.trim()) {

@@ -1,9 +1,14 @@
 /** @vitest-environment happy-dom */
 
-import { act, type JSX, type PropsWithChildren } from 'react'
+import {
+  act,
+  type ComponentProps,
+  type JSX,
+  type PropsWithChildren,
+} from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WidgetConfig, WidgetProps } from './types/widget.js'
+import type { WidgetConfig } from './types/widget.js'
 
 let rendered: WidgetConfig | undefined
 vi.mock('./AppProvider.js', () => ({
@@ -34,7 +39,7 @@ describe('widget API key', () => {
   afterEach(() => act(async () => root.unmount()))
 
   it('rejects a missing key', async () => {
-    const props = { integrator: 'test' } as WidgetProps
+    const props = { integrator: 'test' } as ComponentProps<typeof App>
     await expect(render(<App {...props} />)).rejects.toThrow(MISSING_KEY)
   })
 
