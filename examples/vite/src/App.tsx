@@ -4,6 +4,7 @@ export function App() {
   return (
     <LiFiWidget
       integrator="vite-example"
+      apiKey={import.meta.env.VITE_API_KEY}
       config={{
         theme: {
           container: {

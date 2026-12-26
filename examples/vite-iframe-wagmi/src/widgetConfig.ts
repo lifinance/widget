@@ -2,6 +2,7 @@ import type { WidgetLightConfig } from '@lifi/widget-light'
 
 export const widgetConfig: WidgetLightConfig = {
   integrator: 'vite-iframe-example',
+  apiKey: import.meta.env.VITE_API_KEY,
   variant: 'wide',
   theme: {
     container: {

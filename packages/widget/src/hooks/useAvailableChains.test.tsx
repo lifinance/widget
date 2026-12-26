@@ -149,6 +149,7 @@ describe('useAvailableChains', () => {
   it('uses the API base and scope of an external widget config', async () => {
     externalConfig = {
       integrator: 'partner',
+      apiKey: 'test',
       keyPrefix: 'partner',
       sdkConfig: { apiUrl: 'https://partner.example/v1' },
       chains: { types: { allow: [ChainType.SVM] } },

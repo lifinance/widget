@@ -1,5 +1,5 @@
-import { LiFiWidget } from '@lifi/widget'
 import { EthereumProvider } from '@lifi/widget-provider-ethereum'
+import { HostedWidget } from '@lifi/widget/hosted'
 import type { JSX, PropsWithChildren } from 'react'
 import { BitcoinIframeProviderValues } from './providers/iframe/BitcoinIframeProviderValues.js'
 import { SolanaIframeProviderValues } from './providers/iframe/SolanaIframeProviderValues.js'
@@ -48,7 +48,7 @@ export function App(): JSX.Element | null {
   return (
     <>
       <WidgetEventsBridge />
-      <LiFiWidget
+      <HostedWidget
         integrator={(widgetConfig.integrator as string) ?? 'widget-embedded'}
         providers={IFRAME_PROVIDERS}
         config={widgetConfig}

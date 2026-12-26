@@ -19,6 +19,7 @@ function Main() {
       <WalletHeader />
       <LiFiWidget
         integrator="vite-example"
+        apiKey={import.meta.env.VITE_API_KEY}
         config={{
           walletConfig: {
             onConnect: handleOnConnect,

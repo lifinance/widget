@@ -5,11 +5,18 @@ import {
   useSkeletonToolValues,
   WidgetViewContainer,
 } from '@lifi/widget-playground'
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { ClientOnly } from './ClientOnly.js'
 
 export function WidgetNextView() {
-  const { config } = useConfig()
+  const { config: playgroundConfig } = useConfig()
+  const config = useMemo(
+    () => ({
+      ...playgroundConfig,
+      apiKey: process.env.NEXT_PUBLIC_LIFI_API_KEY ?? '',
+    }),
+    [playgroundConfig]
+  )
   const drawerRef = useRef<WidgetDrawer>(null)
   const { isSkeletonShown } = useSkeletonToolValues()
 
@@ -29,7 +36,7 @@ export function WidgetNextView() {
           />
         </ClientOnly>
       ) : null}
-      {isSkeletonShown ? <WidgetSkeleton config={config!} /> : null}
+      {isSkeletonShown ? <WidgetSkeleton config={config} /> : null}
     </WidgetViewContainer>
   )
 }

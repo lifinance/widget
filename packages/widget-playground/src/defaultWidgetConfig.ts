@@ -68,9 +68,8 @@ export const widgetBaseConfig: WidgetConfig = {
   //   chainSidebar: true,
   // },
   integrator: 'li.fi-playground',
-  ...(import.meta.env?.VITE_API_KEY && {
-    apiKey: import.meta.env.VITE_API_KEY,
-  }),
+  // Next.js leaves `import.meta.env` undefined.
+  apiKey: import.meta.env?.VITE_API_KEY ?? '',
   // feeConfig: {
   //   name: 'DApp fee',
   //   fee: 0.01,

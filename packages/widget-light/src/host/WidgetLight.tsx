@@ -54,7 +54,7 @@ export interface WidgetLightProps {
  * @example
  * <WidgetLight
  *   src="/widget.html"
- *   config={{ integrator: 'my-app', fromChain: 1 }}
+ *   config={{ integrator: 'my-app', apiKey: 'YOUR_LIFI_API_KEY', fromChain: 1 }}
  *   handlers={[ethHandler, solHandler]}
  *   iframeOrigin="https://widget.li.fi"
  *   style={{ width: 392, height: 640, borderRadius: 16 }}

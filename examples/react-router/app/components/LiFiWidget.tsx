@@ -21,7 +21,11 @@ export function LiFiWidget() {
   return (
     <ClientOnly fallback={<div style={{ minHeight: 682 }} />}>
       <Suspense fallback={<div style={{ minHeight: 682 }} />}>
-        <LiFiWidgetLazy config={config} integrator="react-router-example" />
+        <LiFiWidgetLazy
+          config={config}
+          integrator="react-router-example"
+          apiKey={import.meta.env.VITE_API_KEY}
+        />
       </Suspense>
     </ClientOnly>
   )

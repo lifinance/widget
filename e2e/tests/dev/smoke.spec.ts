@@ -64,8 +64,8 @@ test.describe('Playground smoke', () => {
     })
   })
 
-  // Depends on the live LI.FI /v1/tokens API. The token selector uses TanStack
-  // Query with its own query key; tokens render after the SDK cache propagates
+  // Uses the local /v1/tokens fixture. The token selector uses TanStack Query
+  // with its own query key; tokens render after the SDK cache propagates
   // through a React render cycle. Use test.slow() to give the list enough time
   // to transition out of skeleton state on slow networks.
   test('token route setup — From and To tokens selected via UI', async ({

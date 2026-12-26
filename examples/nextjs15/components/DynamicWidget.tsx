@@ -12,5 +12,11 @@ export default function DynamicWidget() {
     },
   } as Partial<WidgetConfig>
 
-  return <LiFiWidget config={config} integrator="nextjs-example" />
+  return (
+    <LiFiWidget
+      config={config}
+      integrator="nextjs-example"
+      apiKey={process.env.NEXT_PUBLIC_LIFI_API_KEY ?? ''}
+    />
+  )
 }

@@ -35,6 +35,7 @@ export default function App() {
             },
           }}
           integrator="rainbowkit-example"
+          apiKey={import.meta.env.VITE_API_KEY}
         />
       </div>
     </div>

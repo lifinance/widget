@@ -14,6 +14,7 @@ import ReactAdapter from './ReactAdapter.svelte'
     },
   }}
   integrator="svelte-example"
+  apiKey={import.meta.env.VITE_API_KEY}
 />
 
 <style>

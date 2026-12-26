@@ -399,7 +399,8 @@ export interface WidgetConfig {
   contractCompactComponent?: ReactNode
   contractTool?: WidgetContractTool
   integrator: string
-  apiKey?: string
+  /** Public widget API key created in the LI.FI Partner Portal. */
+  apiKey: string
   feeConfig?: WidgetFeeConfig
   referrer?: string
 
@@ -530,8 +531,17 @@ export interface WidgetConfigPartialProps {
   config?: Partial<WidgetConfig>
 }
 
+/**
+ * The API key is required, either as a prop or inside `config`. Kept out of
+ * `WidgetProps`, because wrappers can't extend or `Omit` from a union.
+ */
+export type WidgetApiKeyProps =
+  | Pick<WidgetConfig, 'apiKey'>
+  | { apiKey?: string; config: Pick<WidgetConfig, 'apiKey'> }
+
 export type WidgetProps = WidgetDrawerProps &
-  WidgetConfig &
+  Omit<WidgetConfig, 'apiKey'> &
+  Partial<Pick<WidgetConfig, 'apiKey'>> &
   WidgetConfigPartialProps &
   FormRefProps
 
