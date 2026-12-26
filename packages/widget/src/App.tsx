@@ -5,13 +5,35 @@ import { AppDefault } from './AppDefault.js'
 import type { WidgetDrawer } from './AppDrawer.js'
 import { AppDrawer } from './AppDrawer.js'
 import { AppProvider } from './AppProvider.js'
-import type { WidgetConfig, WidgetProps } from './types/widget.js'
+import type {
+  FormRefProps,
+  WidgetConfig,
+  WidgetDrawerProps,
+  WidgetProps,
+} from './types/widget.js'
+
+type HostedWidgetProps = WidgetDrawerProps &
+  Partial<WidgetConfig> &
+  FormRefProps & { ref?: Ref<WidgetDrawer> }
 
 export const App = (
   props: WidgetProps & { ref?: Ref<WidgetDrawer> }
 ): JSX.Element => {
+  const { apiKey } = { ...props, ...props.config }
+  if (!apiKey?.trim()) {
+    throw new Error('Required property "apiKey" is missing.')
+  }
+  return <HostedWidget {...props} />
+}
+
+/**
+ * The widget without the API key check. Only for the app served at
+ * widget.li.fi: every published `@lifi/widget-light` version loads it, and v4
+ * hosts may not send a key.
+ */
+export const HostedWidget = (props: HostedWidgetProps): JSX.Element => {
   const config: WidgetConfig = useMemo(() => {
-    const config = { ...props, ...props.config }
+    const config = { ...props, ...props.config } as WidgetConfig
     if (config.variant === 'drawer') {
       config.theme = {
         ...config.theme,

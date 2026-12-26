@@ -71,16 +71,4 @@ describe('WidgetProvider scope keys', () => {
     expect(seen?.storageScopeKey).toBeUndefined()
     expect(seen?.queryScopeKey).toBe('li.fi')
   })
-
-  it('requires an API key before rendering the widget', async () => {
-    await expect(
-      render({ integrator: 'test' } as WidgetConfig)
-    ).rejects.toThrow('Required property "apiKey" is missing.')
-  })
-
-  it('rejects a whitespace-only API key', async () => {
-    await expect(render({ integrator: 'test', apiKey: '   ' })).rejects.toThrow(
-      'Required property "apiKey" is missing.'
-    )
-  })
 })

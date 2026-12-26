@@ -33,9 +33,6 @@ export const WidgetProvider: React.FC<
   if (!widgetConfig?.integrator) {
     throw new Error('Required property "integrator" is missing.')
   }
-  if (!widgetConfig.apiKey?.trim()) {
-    throw new Error('Required property "apiKey" is missing.')
-  }
 
   // Keyed on the integrator's `chains`: the config object is new on every render.
   const chains = useMemo(

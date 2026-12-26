@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WidgetLightConfig } from '../shared/protocol.js'
-import { assertWidgetLightConfig } from './WidgetLight.js'
+import { assertWidgetLightConfig } from './assertWidgetLightConfig.js'
 
 describe('WidgetLight required configuration', () => {
   it('requires an API key before creating the iframe', () => {

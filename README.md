@@ -270,7 +270,7 @@ This architecture provides:
 
 ## Getting started with LI.FI Widget
 
-**Version 5 requires `apiKey`.** Create a public widget key for your integration in the [LI.FI Partner Portal](https://portal.li.fi/) and set it alongside `integrator`. The widget throws `Required property "apiKey" is missing.` during initialization if it is absent or blank.
+**Version 5 requires `apiKey`.** Create a public widget key for your integration in the [LI.FI Partner Portal](https://portal.li.fi/) and set it as a prop or in `config`. `integrator` must be the ID of the integration the key belongs to. The widget throws `Required property "apiKey" is missing.` during initialization if the key is absent or blank.
 
 Here is an example of a basic app using LI.FI Widget with Ethereum support:
 
@@ -293,7 +293,7 @@ const widgetConfig: WidgetConfig = {
 
 export const WidgetPage = () => {
   return (
-    <LiFiWidget integrator="Your dApp/company name" config={widgetConfig} />
+    <LiFiWidget integrator="your-integration-id" config={widgetConfig} />
   );
 };
 ```
@@ -331,7 +331,7 @@ const widgetConfig: WidgetConfig = {
 
 export const WidgetPage = () => {
   return (
-    <LiFiWidget integrator="Your dApp/company name" config={widgetConfig} />
+    <LiFiWidget integrator="your-integration-id" config={widgetConfig} />
   );
 };
 ```

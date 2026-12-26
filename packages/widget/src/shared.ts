@@ -11,6 +11,8 @@
 import type {} from '@mui/material/themeCssVarsAugmentation'
 import type {} from './themes/types.js'
 
+// ── hosted iframe app ────────────────────────────────────────────────────────
+export { HostedWidget } from './App.js'
 // ── components ───────────────────────────────────────────────────────────────
 export { ActionRow } from './components/ActionRow/ActionRow.js'
 export {

@@ -220,7 +220,7 @@ export function App() {
 | Field | Type | Description |
 |-------|------|-------------|
 | `integrator` | `string` | Your project identifier for LI.FI analytics |
-| `apiKey` | `string` | Public widget API key from the LI.FI Partner Portal |
+| `apiKey` | `string` | Public widget API key from the LI.FI Partner Portal. Allow the domain `widget.li.fi` for it, or the host of your own `src`: the iframe sends the requests |
 
 ### Common Options
 

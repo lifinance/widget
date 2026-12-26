@@ -531,8 +531,14 @@ export interface WidgetConfigPartialProps {
   config?: Partial<WidgetConfig>
 }
 
+/** The API key is required, either as a prop or inside `config`. */
+export type WidgetApiKeyProps =
+  | Pick<WidgetConfig, 'apiKey'>
+  | { apiKey?: string; config: Pick<WidgetConfig, 'apiKey'> }
+
 export type WidgetProps = WidgetDrawerProps &
-  WidgetConfig &
+  Omit<WidgetConfig, 'apiKey'> &
+  WidgetApiKeyProps &
   WidgetConfigPartialProps &
   FormRefProps
 
