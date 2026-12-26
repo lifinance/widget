@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
-  NEXT_PUBLIC_LIFI_API_KEY: ${{ secrets.VITE_API_KEY }}
+  VITE_API_KEY: e2e-test-key
+  NEXT_PUBLIC_LIFI_API_KEY: e2e-test-key
 
 jobs:
   # ── Detect which examples need testing ──────────────────────────────────────
