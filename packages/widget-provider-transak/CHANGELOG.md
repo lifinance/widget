@@ -1,5 +1,12 @@
 # @lifi/widget-provider-transak
 
+## 4.0.9
+
+### Patch Changes
+
+- Updated dependencies [[`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5), [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26)]:
+  - @lifi/widget-provider@4.8.0
+
 ## 4.0.8
 
 ### Patch Changes
