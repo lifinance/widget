@@ -5,10 +5,9 @@ import type { SDKProviderFactory } from '@lifi/widget-provider'
 export interface StellarProviderDeps {
   getWallet: () => Promise<StellarWallet>
   /**
-   * The network the kit was initialized with. Balance reads resolve their
-   * network from the provider options, not from the connected wallet, so a
-   * custom `sdkProvider` has to forward this to stay on the same network it
-   * signs on.
+   * @deprecated The network of the connected wallet. The SDK provider no
+   * longer needs it: it reads and signs on the network of each route's and
+   * token's chain.
    */
   networkPassphrase: string
 }

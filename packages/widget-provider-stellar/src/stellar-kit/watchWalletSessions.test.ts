@@ -19,7 +19,7 @@ const createTestStore = (
   partial: Partial<StellarWalletsKitState> = {}
 ): StellarWalletsKitStore =>
   create<StellarWalletsKitState>(() => ({
-    networkPassphrase: PUBLIC,
+    chainId: 1201081091099710,
     wallets: [],
     selectedWalletId: 'metamask',
     selectedWallet: null,

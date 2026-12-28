@@ -11,14 +11,12 @@ import type { WalletListItemButtonProps } from './types.js'
 
 interface EcosystemListItemButtonOptions {
   useEcosystemContext: () => WidgetProviderContext
-  chainId: number
   chainType: ChainType
   label: string
 }
 
 export const createEcosystemListItemButton = ({
   useEcosystemContext,
-  chainId,
   chainType,
   label,
 }: EcosystemListItemButtonOptions): React.FC<WalletListItemButtonProps> => {
@@ -50,7 +48,7 @@ export const createEcosystemListItemButton = ({
           await disconnect()
         }
         let didConnect = false
-        await connect(connector.id ?? connector.name, (address: string) => {
+        await connect(connector.id ?? connector.name, (address, chainId) => {
           didConnect = true
           setLastConnectedAccount(connector)
           emitter.emit(WalletManagementEvent.WalletConnected, {
