@@ -1,5 +1,17 @@
 # @lifi/widget-provider-ethereum
 
+## 4.2.1
+
+### Patch Changes
+
+- [#934](https://github.com/lifinance/widget/pull/934) [`6363a0c`](https://github.com/lifinance/widget/commit/6363a0ca05bba22e506f617bd7c0d737a6b1195b) Thanks [@chybisov](https://github.com/chybisov)! - `syncWagmiConfig` now sets up each connector function and each EIP-6963 wallet one time for each wagmi config. Before, each chains refetch set up all connectors again, every 5 minutes, because chain prices change. After that, wagmi missed chain, account and disconnect events from connectors that bind their event handlers one time. Examples are MetaMask Connect, WalletConnect, Coinbase and Base Account. The wagmi chain then stayed old, so a batched swap could use the wrong chain id.
+  
+  A chains refetch now only updates the wagmi chains. The connectors read the current chain list, so a new chain works without a new setup. `reconnect` runs only on the first sync after each mount of `useSyncWagmiConfig`, when the connector list changes, or when wagmi lost the connection. It waits for its earlier `reconnect` to end, so a connector that is added during a `reconnect` is connected too. If another caller's `reconnect` or `connect` runs for the same config (for example the host app's `WagmiProvider` or Reown AppKit), it waits for that run to end first, because wagmi drops a `reconnect` call made then. A failed `reconnect` is now logged with `console.warn`.
+
+- [#951](https://github.com/lifinance/widget/pull/951) [`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5) Thanks [@chybisov](https://github.com/chybisov)! - Update `@lifi/sdk` to 4.14.0. Update the other `@lifi/sdk-provider-*` packages to the releases that use `@lifi/sdk` 4.14.0, so that the app keeps one copy of the SDK.
+- Updated dependencies [[`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5), [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26)]:
+  - @lifi/widget-provider@4.8.0
+
 ## 4.2.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # @lifi/widget-provider-stellar
 
+## 4.3.0
+
+### Minor Changes
+
+- [#952](https://github.com/lifinance/widget/pull/952) [`f9dd329`](https://github.com/lifinance/widget/commit/f9dd329ccb8eb8d36351b13241e2437c72b3811b) Thanks [@chybisov](https://github.com/chybisov)! - Add MetaMask as a Stellar wallet. The widget now updates the Stellar address when the user selects a different account in MetaMask. It disconnects the Stellar account when MetaMask ends the session.
+
+### Patch Changes
+
+- [#951](https://github.com/lifinance/widget/pull/951) [`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5) Thanks [@chybisov](https://github.com/chybisov)! - Update `@lifi/sdk` to 4.14.0. Update the other `@lifi/sdk-provider-*` packages to the releases that use `@lifi/sdk` 4.14.0, so that the app keeps one copy of the SDK.
+
+- [#948](https://github.com/lifinance/widget/pull/948) [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26) Thanks [@chybisov](https://github.com/chybisov)! - Use the Varial (formerly Freighter) wallet module and restore sessions saved under the Freighter id. Check the wallet's network before reporting a connection, and reject a Varial signature from an account other than the requested one. `connect` now rejects when a connect to another wallet replaces it.
+- Updated dependencies [[`4d8db61`](https://github.com/lifinance/widget/commit/4d8db611b5934e77395771a06ed2a7f79fb511d5), [`68d6644`](https://github.com/lifinance/widget/commit/68d66444d71971bfc236781a6dc8a77b79ce2f26)]:
+  - @lifi/widget-provider@4.8.0
+
 ## 4.2.6
 
 ### Patch Changes
