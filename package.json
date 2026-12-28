@@ -50,7 +50,7 @@
   },
   "lint-staged": {
     "*": [
-      "pnpm pre-commit",
+      "bash -c 'pnpm pre-commit'",
       "bash -c 'pnpm knip:check'"
     ]
   },

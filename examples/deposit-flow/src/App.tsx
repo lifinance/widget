@@ -20,6 +20,7 @@ export function App() {
       mode: 'custom',
       modeOptions: { custom: { type: 'deposit' } },
       integrator: 'ProtocolName',
+      apiKey: import.meta.env.VITE_API_KEY,
       disabledUI: { toAddress: true },
       hiddenUI: { appearance: true, language: true },
       showSingleRoute: true,
@@ -54,6 +55,7 @@ export function App() {
       contractTool={contractTool}
       config={widgetConfig}
       integrator={widgetConfig.integrator}
+      apiKey={widgetConfig.apiKey}
     />
   )
 }

@@ -99,7 +99,8 @@ import { useEthereumIframeHandler } from '@lifi/widget-light/ethereum'
 import { useMemo } from 'react'
 
 const widgetConfig: WidgetLightConfig = {
-  integrator: 'your-project-name',       // Required — identifies you in LI.FI analytics
+  integrator: 'your-integration-id',      // Required — ID of the integration the key belongs to
+  apiKey: 'YOUR_LIFI_API_KEY',            // Required — public widget key from the Partner Portal
   variant: 'wide',                        // 'compact' | 'wide' | 'drawer'
   theme: {
     container: {
@@ -220,12 +221,14 @@ export function App() {
 | Field | Type | Description |
 |-------|------|-------------|
 | `integrator` | `string` | Your project identifier for LI.FI analytics |
+| `apiKey` | `string` | Public widget API key from the LI.FI Partner Portal. Allow the domain `widget.li.fi` for it, or the host of your own `src`: the iframe sends the requests |
 
 ### Common Options
 
 ```ts
 const config: WidgetLightConfig = {
   integrator: 'your-project-name',
+  apiKey: 'YOUR_LIFI_API_KEY',
 
   // Layout
   variant: 'wide',                    // 'compact' | 'wide' | 'drawer'
@@ -248,7 +251,6 @@ const config: WidgetLightConfig = {
   },
 
   // API and routing
-  apiKey: 'your-api-key',
   fee: 0.03,                          // Integrator fee (0-1)
   sdkConfig: {
     routeOptions: {

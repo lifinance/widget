@@ -374,7 +374,8 @@ export interface WidgetLightConfig {
   contractTool?: WidgetContractTool
 
   // -- API / fees --
-  apiKey?: string
+  /** Public widget API key created in the LI.FI Partner Portal. */
+  apiKey: string
   feeConfig?: WidgetFeeConfig
   referrer?: string
 

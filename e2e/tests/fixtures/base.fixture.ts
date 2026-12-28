@@ -5,6 +5,8 @@ import { SendToWalletView } from '../components/SendToWalletView.js'
 import { SettingsView } from '../components/SettingsView.js'
 import { TokenSelectorView } from '../components/TokenSelectorView.js'
 import { WidgetView } from '../components/WidgetView.js'
+import chainsResponse from './chains.json' with { type: 'json' }
+import tokensResponse from './tokens.json' with { type: 'json' }
 
 /**
  * Wait for the widget's token list to finish loading.
@@ -40,6 +42,15 @@ export type WidgetFixtures = {
 }
 
 export const test = base.extend<WidgetFixtures>({
+  page: async ({ page }, use) => {
+    await page.route('**/v1/chains*', (route) =>
+      route.fulfill({ json: chainsResponse })
+    )
+    await page.route('**/v1/tokens*', (route) =>
+      route.fulfill({ json: tokensResponse })
+    )
+    await use(page)
+  },
   sidebar: async ({ page }, use) => {
     await use(new PlaygroundSidebar(page))
   },

@@ -7,10 +7,13 @@ import { useResolvedCheckoutRecipient } from './useResolvedCheckoutRecipient.js'
 export function useCheckoutConfigError(): string[] {
   const toAddress = useCheckoutToAddress()
   const { isUserSettable } = useResolvedCheckoutRecipient()
-  const { toChain, toToken } = useWidgetConfig()
+  const { apiKey, toChain, toToken } = useWidgetConfig()
 
   return useMemo(() => {
     const missing: string[] = []
+    if (!apiKey?.trim()) {
+      missing.push('apiKey')
+    }
     if (!toAddress && !isUserSettable) {
       missing.push('toAddress')
     }
@@ -21,5 +24,5 @@ export function useCheckoutConfigError(): string[] {
       missing.push('toToken')
     }
     return missing
-  }, [toAddress, isUserSettable, toChain, toToken])
+  }, [apiKey, toAddress, isUserSettable, toChain, toToken])
 }

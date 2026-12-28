@@ -45,7 +45,12 @@ export default defineConfig({
     command: 'pnpm --filter widget-playground-vite dev',
     url: 'http://localhost:3000',
     reuseExistingServer: true,
-    env: { ...process.env, PATH: nodePath } as Record<string, string>,
+    // Chain and token calls are mocked, so any non-empty key works.
+    env: {
+      VITE_API_KEY: 'e2e-test-key',
+      ...process.env,
+      PATH: nodePath,
+    } as Record<string, string>,
     timeout: 120_000,
   },
   projects: [

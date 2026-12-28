@@ -7,6 +7,7 @@ import type {
   WidgetLightConfig,
 } from '../shared/protocol.js'
 import { WIDGET_LIGHT_SOURCE } from '../shared/protocol.js'
+import { assertWidgetLightConfig } from './assertWidgetLightConfig.js'
 import { WidgetLightEventBus } from './WidgetLightEventBus.js'
 
 export interface UseWidgetLightHostOptions {
@@ -56,7 +57,7 @@ export interface UseWidgetLightHostOptions {
  * function HostPage() {
  *   const ethHandler = useEthereumIframeHandler()
  *   const { iframeRef } = useWidgetLightHost({
- *     config: { integrator: 'my-app', fromChain: 1, toChain: 137 },
+ *     config: { integrator: 'my-app', apiKey: 'YOUR_LIFI_API_KEY', fromChain: 1, toChain: 137 },
  *     handlers: [ethHandler],
  *     iframeOrigin: 'https://widget.li.fi',
  *   })
@@ -74,6 +75,8 @@ export function useWidgetLightHost({
 }: UseWidgetLightHostOptions): {
   iframeRef: RefObject<HTMLIFrameElement | null>
 } {
+  assertWidgetLightConfig(config)
+
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
   const stateRef = useRef({ config, handlers, onConnect, autoResize })

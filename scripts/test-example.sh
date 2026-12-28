@@ -11,6 +11,10 @@
 
 set -euo pipefail
 
+# Chain and token calls are mocked, so any non-empty key works.
+export VITE_API_KEY="${VITE_API_KEY:-e2e-test-key}"
+export NEXT_PUBLIC_LIFI_API_KEY="${NEXT_PUBLIC_LIFI_API_KEY:-$VITE_API_KEY}"
+
 EXAMPLE="${1:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXAMPLES_JSON="$SCRIPT_DIR/../e2e/examples.json"

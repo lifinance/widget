@@ -5,7 +5,7 @@ import { checkoutConfigToWidgetConfig } from './checkoutToWidgetConfig.js'
 
 const minimalCheckout: CheckoutConfig = {
   integrator: 'test-integrator',
-  config: {},
+  config: { apiKey: 'test' },
 }
 
 describe('checkoutConfigToWidgetConfig', () => {
@@ -25,7 +25,7 @@ describe('checkoutConfigToWidgetConfig', () => {
   it('respects integrator-supplied toChain/toToken', () => {
     const result = checkoutConfigToWidgetConfig({
       integrator: 'x',
-      config: { toChain: 137, toToken: '0xdeadbeef' },
+      config: { apiKey: 'test', toChain: 137, toToken: '0xdeadbeef' },
     })
     expect(result.toChain).toBe(137)
     expect(result.toToken).toBe('0xdeadbeef')
@@ -34,7 +34,7 @@ describe('checkoutConfigToWidgetConfig', () => {
   it('adds required hiddenUI flags without losing existing entries', () => {
     const result = checkoutConfigToWidgetConfig({
       integrator: 'x',
-      config: { hiddenUI: { history: true } },
+      config: { apiKey: 'test', hiddenUI: { history: true } },
     })
     expect(result.hiddenUI).toEqual({
       history: true,
@@ -46,7 +46,7 @@ describe('checkoutConfigToWidgetConfig', () => {
   it('adds required disabledUI flags without dropping existing ones', () => {
     const result = checkoutConfigToWidgetConfig({
       integrator: 'x',
-      config: { disabledUI: { fromAmount: true } },
+      config: { apiKey: 'test', disabledUI: { fromAmount: true } },
     })
     expect(result.disabledUI).toEqual({
       fromAmount: true,
@@ -67,7 +67,7 @@ describe('checkoutConfigToWidgetConfig', () => {
   it('preserves integrator chain-id allow alongside the forced EVM type lock', () => {
     const result = checkoutConfigToWidgetConfig({
       integrator: 'x',
-      config: { chains: { allow: [1, 137] } },
+      config: { apiKey: 'test', chains: { allow: [1, 137] } },
     })
     expect(result.chains?.allow).toEqual([1, 137])
     expect(result.chains?.types?.allow).toEqual([ChainType.EVM])
@@ -76,7 +76,7 @@ describe('checkoutConfigToWidgetConfig', () => {
   it('overrides an integrator-supplied non-EVM chain type', () => {
     const result = checkoutConfigToWidgetConfig({
       integrator: 'x',
-      config: { chains: { types: { allow: [ChainType.SVM] } } },
+      config: { apiKey: 'test', chains: { types: { allow: [ChainType.SVM] } } },
     })
     expect(result.chains?.types?.allow).toEqual([ChainType.EVM])
   })

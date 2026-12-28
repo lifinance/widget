@@ -8,6 +8,7 @@ import './index.css'
 export const widgetBaseConfig: WidgetConfig = {
   mode: 'custom',
   integrator: 'li.fi-playground',
+  apiKey: import.meta.env.VITE_API_KEY,
   providers: [
     EthereumProvider(),
     BitcoinProvider(),

@@ -15,6 +15,7 @@ import type { WidgetContextProps, WidgetProviderProps } from './types.js'
 const initialContext: WidgetContextProps = {
   elementId: '',
   integrator: '',
+  apiKey: '',
   queryScopeKey: defaultQueryScopeKey,
 }
 
