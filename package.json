@@ -28,17 +28,16 @@
     "check:write:unsafe": "oxlint --fix --fix-dangerously && oxfmt",
     "check:types": "pnpm -r --parallel check:types",
     "test": "pnpm -r --parallel --filter \"./packages/**\" test",
-    "check:circular-deps": "pnpm -r --parallel check:circular-deps",
+    "check:circular-deps": "fallow architecture packages --cycles --fail-on-issues",
     "link:bigmi": "node scripts/linkBigmi.js link && pnpm install",
     "unlink:bigmi": "node scripts/linkBigmi.js unlink && pnpm install",
     "link:sdk": "node scripts/linkSdk.js link && pnpm install",
     "unlink:sdk": "node scripts/linkSdk.js unlink && pnpm install",
-    "pre-commit": "pnpm check && pnpm check:types && pnpm check:circular-deps",
+    "pre-commit": "pnpm check && pnpm check:types && pnpm check:circular-deps && pnpm fallow:deps",
     "prepare": "husky",
     "postinstall": "husky",
-    "knip:all": "knip",
-    "knip:check": "knip --dependencies --files --no-config-hints --exclude binaries",
-    "knip:write": "pnpm knip:check --fix",
+    "fallow:all": "fallow dead-code",
+    "fallow:deps": "fallow dead-code --unused-files --unused-deps --unlisted-deps --unresolved-imports --unused-catalog-entries --fail-on-issues",
     "e2e": "pnpm --filter @lifi/widget-e2e test",
     "e2e:dev": "pnpm --filter @lifi/widget-e2e test:dev",
     "e2e:ui": "pnpm --filter @lifi/widget-e2e test:ui",
@@ -49,10 +48,7 @@
     "test:example": "bash scripts/test-example.sh"
   },
   "lint-staged": {
-    "*": [
-      "pnpm pre-commit",
-      "bash -c 'pnpm knip:check'"
-    ]
+    "*": "bash -c 'pnpm pre-commit'"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.0",
@@ -64,9 +60,9 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "fallow": "3.54.0",
     "fs-extra": "^11.4.1",
     "husky": "^9.1.7",
-    "knip": "^6.49.0",
     "lint-staged": "^17.6.3",
     "oxfmt": "0.80.0",
     "oxlint": "1.96.0",
