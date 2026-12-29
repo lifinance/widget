@@ -11,8 +11,7 @@
     "test": "vitest run",
     "test:affected": "vitest run --since-last-run",
     "test:watch": "vitest",
-    "check:circular-deps": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx')",
-    "check:circular-deps-graph": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx') --image graph.svg"
+    "check:circular-deps-graph": "bash ../../scripts/circular-deps-graph.sh"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -65,7 +64,6 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "madge": "^8.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
